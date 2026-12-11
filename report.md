@@ -25,6 +25,12 @@
 
 *(p50, p95 та p99 взяті з першого запуску, оскільки вони є репрезентативними).*
 
+**Посилання на сирі дані:**
+*   Умови досліду: [env.txt](measurements/env.txt)
+*   Запуски /sync: [sync_1.txt](measurements/sync_1.txt), [sync_2.txt](measurements/sync_2.txt), [sync_3.txt](measurements/sync_3.txt)
+*   Запуски /async: [async_1.txt](measurements/async_1.txt), [async_2.txt](measurements/async_2.txt), [async_3.txt](measurements/async_3.txt)
+*   Запуск /hash: [hash_1.txt](measurements/hash_1.txt)
+
 ## 4. Перевірка законом Літтла
 *   **/sync:** `RPS (19.01) * p50 (1.0088) = 19.17` (менше 50 клієнтів — все вірно).
 *   **/async:** `RPS (216.93) * p50 (0.2266) = 49.15` (майже 50 клієнтів — все вірно).
