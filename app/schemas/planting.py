@@ -22,6 +22,11 @@ class PlantingBase(BaseModel):
         examples=[250.0],
         description="Кількість насіння в кілограмах"
     )
+    status: str = Field(
+        default="active", 
+        pattern=r"^(active|completed|cancelled)$",
+        description="Статус висадки: active, completed або cancelled"
+    )
 
 
 class PlantingCreate(PlantingBase):
@@ -37,6 +42,7 @@ class PlantingUpdate(BaseModel):
     area_hectares: float | None = Field(None, gt=0, le=10000)
     seed_amount_kg: float | None = Field(None, gt=0, le=50000)
 
+    status: str | None = Field(None, pattern=r"^(active|completed|cancelled)$")
 
 class PlantingPublic(PlantingBase):
     model_config = ConfigDict(from_attributes=True)
