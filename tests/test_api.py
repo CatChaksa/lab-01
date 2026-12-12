@@ -1,10 +1,13 @@
 import pytest
 from httpx import AsyncClient, ASGITransport
 from app.main import app
+from app.repos.memory import cultivars_db, plantings_db
 
 
 @pytest.fixture
 async def client():
+    cultivars_db.clear()
+    plantings_db.clear()
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
