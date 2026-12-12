@@ -17,6 +17,7 @@ class Planting(Base):
     area_hectares: Mapped[float]
     seed_amount_kg: Mapped[float]
     status: Mapped[str] = mapped_column(String(20), default="active")
+    quality_grade: Mapped[str] = mapped_column(String(20), default="standard")
     returned_at: Mapped[datetime | None] 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
