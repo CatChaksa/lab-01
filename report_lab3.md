@@ -13,7 +13,7 @@
 
 **Посилання на гілку lab-03-api-design:** https://github.com/CatChaksa/lab-01/tree/lab-03
 **Посилання на Pull Request:** https://github.com/CatChaksa/lab-01/pull/2
-**Посилання на коміт:** 
+**Посилання на коміт:** https://github.com/CatChaksa/lab-01/commit/38276e85ea350bb9933b8c07c2b9008c5213a580
 
 ---
 ## 1. Таблиця «ресурс — метод — код стану»
