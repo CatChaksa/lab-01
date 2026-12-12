@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import RepoDep, CurrentUser, Pagination, get_current_user
+from app.api.deps import CurrentUser, get_current_user, Pagination
 from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
 from app.repos.memory import plantings_db
 
@@ -9,6 +9,7 @@ router = APIRouter(
     tags=["Висадки партій"],
     dependencies=[Depends(get_current_user)]
 )
+
 
 class PlantingRepo:
     def get_all(self, limit: int, offset: int):
@@ -61,18 +62,27 @@ async def create_planting(data: PlantingCreate) -> dict:
 @router.patch("/{planting_id}", response_model=PlantingPublic)
 async def update_planting(planting_id: int, data: PlantingUpdate) -> dict:
     repo = PlantingRepo()
+    
+    existing = repo.get_by_id(planting_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Висадку не знайдено")
+
+    if existing.get("status") in ("completed", "cancelled"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Неможливо змінити вже завершену або скасовану висадку"
+        )
+
     fields = data.model_dump(exclude_unset=True)
     if not fields:
         raise HTTPException(status_code=400, detail="Порожнє тіло запиту")
+        
     updated = repo.update(planting_id, fields)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Висадку не знайдено")
     return updated
 
 
 @router.delete("/{planting_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_planting(planting_id: int) -> None:
     repo = PlantingRepo()
-    if not repo.delete(planting_id):
-        raise HTTPException(status_code=404, detail="Висадку не знайдено")
+    repo.delete(planting_id)
     return None
