@@ -1,6 +1,5 @@
 from app.repos.cultivar import CultivarRepo
 
-
 class CultivarService:
     def __init__(self, repo: CultivarRepo):
         self.repo = repo
