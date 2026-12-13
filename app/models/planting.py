@@ -20,5 +20,6 @@ class Planting(Base):
     quality_grade: Mapped[str] = mapped_column(String(20), default="standard")
     returned_at: Mapped[datetime | None] 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
 
     cultivar: Mapped["Cultivar"] = relationship(back_populates="plantings", lazy="raise")
