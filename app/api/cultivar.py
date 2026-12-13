@@ -6,6 +6,7 @@ from app.api.deps_db import get_session
 from app.repositories.cultivar import CultivarRepository
 from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
 from app.schemas.filters import CultivarQueryParams
+from app.api.auth_deps import CurrentUser
 
 router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"])
 
@@ -13,6 +14,7 @@ router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"])
 @router.get("", response_model=list[CultivarPublic])
 async def list_cultivars(
     session: Annotated[AsyncSession, Depends(get_session)],
+    current_user: CurrentUser,
     filters: Annotated[CultivarQueryParams, Query()] = None
 ) -> list[CultivarPublic]:
     repo = CultivarRepository(session)
@@ -41,6 +43,7 @@ async def list_cultivars(
 @router.get("/{cultivar_id}", response_model=CultivarPublic)
 async def get_cultivar(
     cultivar_id: int,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> CultivarPublic:
     repo = CultivarRepository(session)
@@ -54,6 +57,7 @@ async def get_cultivar(
 async def create_cultivar(
     data: CultivarCreate,
     response: Response,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> CultivarPublic:
     repo = CultivarRepository(session)
@@ -71,6 +75,7 @@ async def create_cultivar(
 async def update_cultivar(
     cultivar_id: int,
     data: CultivarUpdate,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> CultivarPublic:
     repo = CultivarRepository(session)
@@ -87,6 +92,7 @@ async def update_cultivar(
 @router.delete("/{cultivar_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_cultivar(
     cultivar_id: int,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> None:
     repo = CultivarRepository(session)

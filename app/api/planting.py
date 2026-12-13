@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps_db import get_session
 from app.api.deps import get_current_user
+from app.api.auth_deps import CurrentUser
 from app.repositories.planting import PlantingRepository
 from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
 
@@ -16,6 +17,7 @@ router = APIRouter(
 @router.get("", response_model=list[PlantingPublic])
 async def list_plantings(
     session: Annotated[AsyncSession, Depends(get_session)],
+    current_user: CurrentUser,
     limit: int = 20,
     offset: int = 0
 ) -> list[PlantingPublic]:
@@ -26,6 +28,7 @@ async def list_plantings(
 @router.get("/{planting_id}", response_model=PlantingPublic)
 async def get_planting(
     planting_id: int,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> PlantingPublic:
     repo = PlantingRepository(session)
@@ -37,6 +40,7 @@ async def get_planting(
 @router.post("", response_model=PlantingPublic, status_code=status.HTTP_201_CREATED)
 async def create_planting(
     data: PlantingCreate,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> PlantingPublic:
     repo = PlantingRepository(session)
@@ -47,6 +51,7 @@ async def create_planting(
 async def update_planting(
     planting_id: int,
     data: PlantingUpdate,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> PlantingPublic:
     repo = PlantingRepository(session)
@@ -67,6 +72,7 @@ async def update_planting(
 @router.delete("/{planting_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_planting(
     planting_id: int,
+    current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> None:
     repo = PlantingRepository(session)
