@@ -22,7 +22,7 @@ async def list_plantings(
     offset: int = 0
 ) -> list[PlantingPublic]:
     repo = PlantingRepository(session)
-    items = await repo.get_all(limit, offset)
+    items = await repo.get_all(current_user.id, limit, offset)
     return [PlantingPublic.model_validate(i) for i in items]
 
 @router.get("/{planting_id}", response_model=PlantingPublic)
@@ -32,7 +32,7 @@ async def get_planting(
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> PlantingPublic:
     repo = PlantingRepository(session)
-    planting = await repo.get_by_id(planting_id)
+    planting = await repo.get_by_id(planting_id, current_user.id)
     if not planting:
         raise HTTPException(status_code=404, detail="Висадку не знайдено")
     return PlantingPublic.model_validate(planting)
@@ -44,7 +44,7 @@ async def create_planting(
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> PlantingPublic:
     repo = PlantingRepository(session)
-    new_planting = await repo.create(data.model_dump())
+    new_planting = await repo.create(data.model_dump(), owner_id=current_user.id)
     return PlantingPublic.model_validate(new_planting)
 
 @router.patch("/{planting_id}", response_model=PlantingPublic)
@@ -56,7 +56,7 @@ async def update_planting(
 ) -> PlantingPublic:
     repo = PlantingRepository(session)
     
-    existing = await repo.get_by_id(planting_id)
+    existing = await repo.get_by_id(planting_id, current_user.id)
     if not existing:
         raise HTTPException(status_code=404, detail="Висадку не знайдено")
     if existing.status in ("completed", "cancelled"):
@@ -66,7 +66,7 @@ async def update_planting(
     if not fields:
         raise HTTPException(status_code=400, detail="Порожнє тіло запиту")
         
-    updated = await repo.update(planting_id, fields)
+    updated = await repo.update(planting_id, current_user.id, fields)
     return PlantingPublic.model_validate(updated)
 
 @router.delete("/{planting_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -76,5 +76,5 @@ async def delete_planting(
     session: Annotated[AsyncSession, Depends(get_session)]
 ) -> None:
     repo = PlantingRepository(session)
-    await repo.delete(planting_id)
+    await repo.delete(planting_id, current_user.id)
     return None
