@@ -21,7 +21,7 @@ class CultivarBase(BaseModel):
         description="Вегетаційний період у днях"
     )
     registration_number: str = Field(
-        pattern=r"^\d{6,10}$",
+        pattern=r"^[A-Z0-9]{6,10}$",
         examples=["12345678"],
         description="Реєстраційний номер сорту (6-10 цифр)"
     )
