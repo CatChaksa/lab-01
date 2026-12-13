@@ -1,0 +1,38 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.models.planting import Planting
+
+class PlantingRepository:
+    def __init__(self, session: AsyncSession):
+        self.session = session
+
+    async def get_all(self, limit: int, offset: int) -> list[Planting]:
+        stmt = select(Planting).limit(limit).offset(offset)
+        result = await self.session.scalars(stmt)
+        return list(result)
+
+    async def get_by_id(self, planting_id: int) -> Planting | None:
+        return await self.session.get(Planting, planting_id)
+
+    async def create(self, data: dict) -> Planting:
+        planting = Planting(**data)
+        self.session.add(planting)
+        await self.session.flush()
+        return planting
+
+    async def update(self, planting_id: int, data: dict) -> Planting | None:
+        planting = await self.get_by_id(planting_id)
+        if not planting:
+            return None
+        for key, value in data.items():
+            setattr(planting, key, value)
+        await self.session.flush()
+        return planting
+
+    async def delete(self, planting_id: int) -> bool:
+        planting = await self.get_by_id(planting_id)
+        if not planting:
+            return False
+        await self.session.delete(planting)
+        await self.session.flush()
+        return True

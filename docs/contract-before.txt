@@ -1,0 +1,11 @@
+GET    /api/v1/cultivars
+POST   /api/v1/cultivars
+GET    /api/v1/cultivars/{cultivar_id}
+PATCH  /api/v1/cultivars/{cultivar_id}
+DELETE /api/v1/cultivars/{cultivar_id}
+GET    /api/v1/plantings
+POST   /api/v1/plantings
+GET    /api/v1/plantings/{planting_id}
+PATCH  /api/v1/plantings/{planting_id}
+DELETE /api/v1/plantings/{planting_id}
+GET    /health

@@ -1,0 +1,94 @@
+from typing import Annotated
+from fastapi import APIRouter, HTTPException, Response, status, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.deps_db import get_session
+from app.repositories.cultivar import CultivarRepository
+from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
+from app.schemas.filters import CultivarQueryParams
+
+router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"])
+
+
+@router.get("", response_model=list[CultivarPublic])
+async def list_cultivars(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    filters: Annotated[CultivarQueryParams, Query()] = None
+) -> list[CultivarPublic]:
+    repo = CultivarRepository(session)
+
+    items = await repo.get_all(limit=1000, offset=0)
+    
+    if filters:
+        if filters.crop_type:
+            items = [i for i in items if i.crop_type == filters.crop_type]
+        if filters.min_vegetation_days:
+            items = [i for i in items if i.vegetation_days >= filters.min_vegetation_days]
+        if filters.max_vegetation_days:
+            items = [i for i in items if i.vegetation_days <= filters.max_vegetation_days]
+
+        reverse = filters.sort.startswith("-")
+        sort_key = filters.sort.lstrip("-")
+        items.sort(key=lambda x: getattr(x, sort_key, ""), reverse=reverse)
+
+        start = filters.offset
+        end = start + filters.limit
+        items = items[start:end]
+    
+    return [CultivarPublic.model_validate(i) for i in items]
+
+
+@router.get("/{cultivar_id}", response_model=CultivarPublic)
+async def get_cultivar(
+    cultivar_id: int,
+    session: Annotated[AsyncSession, Depends(get_session)]
+) -> CultivarPublic:
+    repo = CultivarRepository(session)
+    cultivar = await repo.get_by_id(cultivar_id)
+    if not cultivar:
+        raise HTTPException(status_code=404, detail="Сорт не знайдено")
+    return CultivarPublic.model_validate(cultivar)
+
+
+@router.post("", response_model=CultivarPublic, status_code=status.HTTP_201_CREATED)
+async def create_cultivar(
+    data: CultivarCreate,
+    response: Response,
+    session: Annotated[AsyncSession, Depends(get_session)]
+) -> CultivarPublic:
+    repo = CultivarRepository(session)
+    
+    existing = await repo.get_all(limit=1000, offset=0)
+    if any(c.registration_number == data.registration_number for c in existing):
+        raise HTTPException(status_code=409, detail="Сорт із таким реєстраційним номером вже існує")
+
+    new_cultivar = await repo.create(data.model_dump())
+    response.headers["Location"] = f"/api/v1/cultivars/{new_cultivar.id}"
+    return CultivarPublic.model_validate(new_cultivar)
+
+
+@router.patch("/{cultivar_id}", response_model=CultivarPublic)
+async def update_cultivar(
+    cultivar_id: int,
+    data: CultivarUpdate,
+    session: Annotated[AsyncSession, Depends(get_session)]
+) -> CultivarPublic:
+    repo = CultivarRepository(session)
+    fields = data.model_dump(exclude_unset=True)
+    if not fields:
+        raise HTTPException(status_code=400, detail="Порожнє тіло запиту")
+    
+    updated = await repo.update(cultivar_id, fields)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Сорт не знайдено")
+    return CultivarPublic.model_validate(updated)
+
+
+@router.delete("/{cultivar_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_cultivar(
+    cultivar_id: int,
+    session: Annotated[AsyncSession, Depends(get_session)]
+) -> None:
+    repo = CultivarRepository(session)
+    await repo.delete(cultivar_id)
+    return None
