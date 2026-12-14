@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, HTTPException, Response, status, Depends, Query
+from fastapi import APIRouter, Response, status, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps_db import get_session
@@ -8,6 +8,7 @@ from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
 from app.schemas.filters import CultivarQueryParams
 from app.api.auth_deps import CurrentUser, require_roles
 from app.models.user import User
+from app.errors import NotFound, DuplicateRegistration, ValidationError
 
 router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"])
 
@@ -50,7 +51,7 @@ async def get_cultivar(
     repo = CultivarRepository(session)
     cultivar = await repo.get_by_id(cultivar_id)
     if not cultivar:
-        raise HTTPException(status_code=404, detail="Сорт не знайдено")
+        raise NotFound(detail="Сорт не знайдено")
     return CultivarPublic.model_validate(cultivar)
 
 
@@ -65,7 +66,7 @@ async def create_cultivar(
     
     existing = await repo.get_all(limit=1000, offset=0)
     if any(c.registration_number == data.registration_number for c in existing):
-        raise HTTPException(status_code=409, detail="Сорт із таким реєстраційним номером вже існує")
+        raise DuplicateRegistration(detail="Сорт із таким реєстраційним номером вже існує")
 
     new_cultivar = await repo.create(data.model_dump())
     response.headers["Location"] = f"/api/v1/cultivars/{new_cultivar.id}"
@@ -81,12 +82,14 @@ async def update_cultivar(
 ) -> CultivarPublic:
     repo = CultivarRepository(session)
     fields = data.model_dump(exclude_unset=True)
-    if not fields:
-        raise HTTPException(status_code=400, detail="Порожнє тіло запиту")
     
+    if not fields:
+        raise ValidationError(detail="Порожнє тіло запиту")
+
     updated = await repo.update(cultivar_id, fields)
     if not updated:
-        raise HTTPException(status_code=404, detail="Сорт не знайдено")
+        raise NotFound(detail="Сорт не знайдено")
+    
     return CultivarPublic.model_validate(updated)
 
 

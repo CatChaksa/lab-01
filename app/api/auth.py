@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Annotated
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +17,13 @@ from app.models.user import User
 from app.models.refresh_token import RefreshToken
 from app.schemas.user import UserCreate, UserPublic
 
+from app.errors import (
+    DuplicateRegistration,
+    Unauthorized,
+    NotFound,
+    AppError,
+)
+
 router = APIRouter(prefix="/auth", tags=["Автентифікація"])
 
 
@@ -28,10 +35,7 @@ async def register(
 
     existing = await session.scalar(select(User).where(User.email == data.email))
     if existing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Користувач із такою поштою вже існує"
-        )
+        raise DuplicateRegistration(detail="Користувач із такою поштою вже існує")
     
     user = User(
         email=data.email,
@@ -53,20 +57,12 @@ async def login(
 
     user = await session.scalar(select(User).where(User.email == form_data.username))
     
-    if not user:
+     if not user:
         verify_password(form_data.password, DUMMY_HASH)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Невірна пошта або пароль",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise Unauthorized(detail="Невірна пошта або пароль")
     
     if not verify_password(form_data.password, user.pw_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Невірна пошта або пароль",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise Unauthorized(detail="Невірна пошта або пароль")
     
     access_token = create_access_token(subject=user.id)
     refresh_token = create_refresh_token(subject=user.id)
@@ -104,31 +100,21 @@ async def refresh_tokens(
     data: RefreshRequest,
     session: Annotated[AsyncSession, Depends(get_session)],
 ):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Недійсний або прострочений refresh-токен",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    credentials_exception = Unauthorized(detail="Недійсний або прострочений refresh-токен")
 
     token_hash = get_token_hash(data.refresh_token)
     token_record = await session.scalar(
         select(RefreshToken).where(RefreshToken.token_hash == token_hash)
     )
     if not token_record:
-        raise credentials_exception
+        raise Unauthorized(detail="Недійсний або прострочений refresh-токен")
 
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     if token_record.expires_at <= now:
-        raise credentials_exception
+        raise Unauthorized(detail="Недійсний або прострочений refresh-токен")
 
     if token_record.revoked or token_record.used_at is not None:
-        family_tokens = await session.scalars(
-            select(RefreshToken).where(RefreshToken.family_id == token_record.family_id)
-        )
-        for item in family_tokens:
-            item.revoked = True
-        await session.commit()
-        raise credentials_exception
+        raise Unauthorized(detail="Недійсний або прострочений refresh-токен")
 
     token_record.used_at = now
     token_record.revoked = True
