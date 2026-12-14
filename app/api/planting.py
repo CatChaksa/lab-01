@@ -1,11 +1,12 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps_db import get_session
 from app.api.auth_deps import CurrentUser, get_current_user
 from app.repositories.planting import PlantingRepository
 from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
+from app.errors import NotFound, PlantingClosed, ValidationError
 
 router = APIRouter(
     prefix="/plantings",
@@ -35,7 +36,7 @@ async def get_planting(
     repo = PlantingRepository(session)
     planting = await repo.get_by_id(planting_id, current_user.id)
     if not planting:
-        raise HTTPException(status_code=404, detail="Висадку не знайдено")
+        raise NotFound(detail="Висадку не знайдено")
     return PlantingPublic.model_validate(planting)
 
 
@@ -61,13 +62,13 @@ async def update_planting(
 
     existing = await repo.get_by_id(planting_id, current_user.id)
     if not existing:
-        raise HTTPException(status_code=404, detail="Висадку не знайдено")
+        raise NotFound(detail="Висадку не знайдено")
     if existing.status in ("completed", "cancelled"):
-        raise HTTPException(status_code=409, detail="Неможливо змінити завершену або скасовану висадку")
+        raise PlantingClosed(detail="Неможливо змінити завершену або скасовану висадку")
 
     fields = data.model_dump(exclude_unset=True)
     if not fields:
-        raise HTTPException(status_code=400, detail="Порожнє тіло запиту")
+        raise ValidationError(detail="Порожнє тіло запиту")
 
     updated = await repo.update(planting_id, current_user.id, fields)
     return PlantingPublic.model_validate(updated)
@@ -82,5 +83,5 @@ async def delete_planting(
     repo = PlantingRepository(session)
     deleted = await repo.delete(planting_id, current_user.id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Висадку не знайдено")
+        raise NotFound(detail="Висадку не знайдено")
     return None
