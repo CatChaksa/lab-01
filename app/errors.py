@@ -1,0 +1,66 @@
+from typing import Any
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict
+
+
+class Problem(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    type: str = "about:blank"
+    title: str
+    status: int
+    detail: str = ""
+    instance: str = ""
+
+
+def problem(r: Request, st: int, **kw: Any) -> JSONResponse:
+    instance = getattr(r.state, "case_uri", r.url.path)
+    p = Problem(status=st, instance=instance, **kw)
+    return JSONResponse(
+        p.model_dump(),
+        st,
+        media_type="application/problem+json",
+    )
+
+class AppError(Exception):
+    status: int = 500
+    code: str = "internal"
+    title: str = "Внутрішня помилка"
+
+    def __init__(self, detail: str = "", **extra: Any):
+        super().__init__(detail)
+        self.detail = detail
+        self.extra = extra
+
+
+class NotFound(AppError):
+    status, code, title = 404, "not-found", "Ресурс не знайдено"
+
+
+class ValidationError(AppError):
+    status, code, title = 422, "validation-error", "Помилка валідації"
+
+
+class CopiesExhausted(AppError):
+    status, code, title = 409, "copies-exhausted", "Немає вільних примірників"
+
+
+class PlantingClosed(AppError):
+    status, code, title = 409, "planting-closed", "Висадка вже завершена"
+
+
+class DuplicateRegistration(AppError):
+    status, code, title = 409, "duplicate-registration", "Реєстраційний номер вже існує"
+
+
+class Unauthorized(AppError):
+    status, code, title = 401, "unauthorized", "Не автентифіковано"
+
+
+class Forbidden(AppError):
+    status, code, title = 403, "forbidden", "Доступ заборонено"
+
+
+class DependencyUnavailable(AppError):
+    status, code, title = 503, "dependency-unavailable", "Сервіс недоступний"
