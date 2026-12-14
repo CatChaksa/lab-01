@@ -15,7 +15,7 @@ class Problem(BaseModel):
 
 
 def problem(r: Request, st: int, **kw: Any) -> JSONResponse:
-    instance = getattr(r.state, "case_uri", r.url.path)
+    instance = case_uri(r)
     p = Problem(status=st, instance=instance, **kw)
     return JSONResponse(
         p.model_dump(),
@@ -64,3 +64,9 @@ class Forbidden(AppError):
 
 class DependencyUnavailable(AppError):
     status, code, title = 503, "dependency-unavailable", "Сервіс недоступний"
+
+def case_id(r: Request) -> str:
+    return getattr(r.state, "case_id", "unknown")
+
+def case_uri(r: Request) -> str:
+    return getattr(r.state, "case_uri", r.url.path)
