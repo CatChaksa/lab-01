@@ -43,3 +43,14 @@ async def get_current_user(
     return user
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+def require_roles(*allowed_roles: str):
+    async def role_checker(current_user: CurrentUser) -> User:
+        if current_user.role not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Недостатньо прав для виконання цієї дії",
+            )
+        return current_user
+
+    return role_checker

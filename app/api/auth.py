@@ -40,6 +40,7 @@ async def register(
     )
     session.add(user)
     await session.flush()
+    await session.commit()
     
     return UserPublic.model_validate(user)
 
@@ -90,3 +91,82 @@ async def login(
 @router.get("/me", response_model=UserPublic)
 async def read_users_me(current_user: CurrentUser) -> UserPublic:
     return UserPublic.model_validate(current_user)
+
+from pydantic import BaseModel
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+@router.post("/refresh")
+async def refresh_tokens(
+    data: RefreshRequest,
+    session: Annotated[AsyncSession, Depends(get_session)],
+):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Недійсний або прострочений refresh-токен",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+    token_hash = get_token_hash(data.refresh_token)
+    token_record = await session.scalar(
+        select(RefreshToken).where(RefreshToken.token_hash == token_hash)
+    )
+    if not token_record:
+        raise credentials_exception
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    if token_record.expires_at <= now:
+        raise credentials_exception
+
+    if token_record.revoked or token_record.used_at is not None:
+        family_tokens = await session.scalars(
+            select(RefreshToken).where(RefreshToken.family_id == token_record.family_id)
+        )
+        for item in family_tokens:
+            item.revoked = True
+        await session.commit()
+        raise credentials_exception
+
+    token_record.used_at = now
+    token_record.revoked = True
+
+    new_access_token = create_access_token(subject=token_record.user_id)
+    new_refresh_token = create_refresh_token(subject=token_record.user_id)
+
+    new_record = RefreshToken(
+        token_hash=get_token_hash(new_refresh_token),
+        family_id=token_record.family_id,
+        user_id=token_record.user_id,
+        expires_at=now + __import__("datetime").timedelta(days=30),
+    )
+    session.add(new_record)
+    await session.commit()
+
+    return {
+        "access_token": new_access_token,
+        "refresh_token": new_refresh_token,
+        "token_type": "bearer",
+        "expires_in": 900,
+    }
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    data: RefreshRequest,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> None:
+    token_hash = get_token_hash(data.refresh_token)
+    token_record = await session.scalar(
+        select(RefreshToken).where(RefreshToken.token_hash == token_hash)
+    )
+    if token_record:
+        family_tokens = await session.scalars(
+            select(RefreshToken).where(RefreshToken.family_id == token_record.family_id)
+        )
+        for item in family_tokens:
+            item.revoked = True
+        await session.commit()
+    return None

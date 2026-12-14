@@ -6,7 +6,8 @@ from app.api.deps_db import get_session
 from app.repositories.cultivar import CultivarRepository
 from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
 from app.schemas.filters import CultivarQueryParams
-from app.api.auth_deps import CurrentUser
+from app.api.auth_deps import CurrentUser, require_roles
+from app.models.user import User
 
 router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"])
 
@@ -92,8 +93,8 @@ async def update_cultivar(
 @router.delete("/{cultivar_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_cultivar(
     cultivar_id: int,
-    current_user: CurrentUser,
-    session: Annotated[AsyncSession, Depends(get_session)]
+    current_user: Annotated[User, Depends(require_roles("admin"))],
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> None:
     repo = CultivarRepository(session)
     await repo.delete(cultivar_id)
