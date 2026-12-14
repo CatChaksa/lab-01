@@ -57,7 +57,7 @@ async def login(
 
     user = await session.scalar(select(User).where(User.email == form_data.username))
     
-     if not user:
+    if not user:
         verify_password(form_data.password, DUMMY_HASH)
         raise Unauthorized(detail="Невірна пошта або пароль")
     
