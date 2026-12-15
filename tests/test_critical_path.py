@@ -6,7 +6,13 @@ from app.models.planting import Planting
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from tests.conftest import planting_payload
+from app.main import app
+from app.services.external_check import get_external_check
 
+
+class _OkExternalCheck:
+    async def check_code(self, code: str) -> bool:
+        return True
 
 async def test_auth_register(client, db):
     res = await client.post(
@@ -62,17 +68,20 @@ async def test_auth_login(client, db):
 
 async def test_cultivar_create(client, db, make_auth_headers):
     headers = await make_auth_headers("cult@test.com")
-
-    res = await client.post(
-        "/api/v1/cultivars",
-        json={
-            "name": "Критичний сорт",
-            "crop_type": "Пшениця",
-            "vegetation_days": 200,
-            "registration_number": "CRIT0001",
-        },
-        headers=headers,
-    )
+    app.dependency_overrides[get_external_check] = lambda: _OkExternalCheck()
+    try:
+        res = await client.post(
+            "/api/v1/cultivars",
+            json={
+                "name": "Критичний сорт",
+                "crop_type": "Пшениця",
+                "vegetation_days": 200,
+                "registration_number": "CRIT0001",
+            },
+            headers=headers,
+        )
+    finally:
+        app.dependency_overrides.pop(get_external_check, None)
 
     assert res.status_code == 201
     body = res.json()

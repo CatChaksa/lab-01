@@ -4,7 +4,13 @@ from sqlalchemy import func, select
 from app.models.cultivar import Cultivar
 from app.models.planting import Planting
 from tests.conftest import planting_payload
+from app.main import app
+from app.services.external_check import get_external_check
 
+
+class _OkExternalCheck:
+    async def check_code(self, code: str) -> bool:
+        return True
 
 # ============================================================================
 # 1. Межі для Cultivar.vegetation_days (ge=30, le=365)
@@ -24,17 +30,21 @@ async def test_cultivar_vegetation_days_bounds(
     client, db, make_auth_headers, days, code
 ):
     headers = await make_auth_headers(f"bounds_cult_{days}@test.com")
-
-    res = await client.post(
-        "/api/v1/cultivars",
-        json={
-            "name": "Межовий сорт",
-            "crop_type": "Пшениця",
-            "vegetation_days": days,
-            "registration_number": f"BND{days:04d}",
-        },
-        headers=headers,
-    )
+    if code == 201:
+        app.dependency_overrides[get_external_check] = lambda: _OkExternalCheck()
+    try:
+        res = await client.post(
+            "/api/v1/cultivars",
+            json={
+                "name": "Межовий сорт",
+                "crop_type": "Пшениця",
+                "vegetation_days": days,
+                "registration_number": f"BND{days:04d}",
+            },
+            headers=headers,
+        )
+    finally:
+        app.dependency_overrides.pop(get_external_check, None)
 
     assert res.status_code == code
     if code == 422:
@@ -42,7 +52,9 @@ async def test_cultivar_vegetation_days_bounds(
         assert "type" in body
         assert "title" in body
         assert body["status"] == 422
-        assert any("vegetation_days" in str(e.get("loc", [])) for e in body.get("errors", []))
+        assert any(
+            "vegetation_days" in str(e.get("loc", [])) for e in body.get("errors", [])
+        )
 
 
 # ============================================================================
@@ -61,17 +73,21 @@ async def test_cultivar_vegetation_days_bounds(
 )
 async def test_cultivar_name_bounds(client, db, make_auth_headers, name, code):
     headers = await make_auth_headers(f"bounds_name_{len(name)}@test.com")
-
-    res = await client.post(
-        "/api/v1/cultivars",
-        json={
-            "name": name,
-            "crop_type": "Пшениця",
-            "vegetation_days": 200,
-            "registration_number": f"NMB{len(name):04d}",
-        },
-        headers=headers,
-    )
+    if code == 201:
+        app.dependency_overrides[get_external_check] = lambda: _OkExternalCheck()
+    try:
+        res = await client.post(
+            "/api/v1/cultivars",
+            json={
+                "name": name,
+                "crop_type": "Пшениця",
+                "vegetation_days": 200,
+                "registration_number": f"NMB{len(name):04d}",
+            },
+            headers=headers,
+        )
+    finally:
+        app.dependency_overrides.pop(get_external_check, None)
 
     assert res.status_code == code
 
@@ -152,10 +168,15 @@ async def test_duplicate_registration_409(client, db, make_auth_headers):
         "registration_number": "DUP00001",
     }
 
-    res1 = await client.post("/api/v1/cultivars", json=payload, headers=headers)
-    assert res1.status_code == 201
+    app.dependency_overrides[get_external_check] = lambda: _OkExternalCheck()
+    try:
+        res1 = await client.post("/api/v1/cultivars", json=payload, headers=headers)
+        assert res1.status_code == 201
 
-    res2 = await client.post("/api/v1/cultivars", json=payload, headers=headers)
+        res2 = await client.post("/api/v1/cultivars", json=payload, headers=headers)
+    finally:
+        app.dependency_overrides.pop(get_external_check, None)
+
     assert res2.status_code == 409
     assert res2.headers["content-type"] == "application/problem+json"
 
