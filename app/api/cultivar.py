@@ -15,7 +15,7 @@ from app.schemas.filters import CultivarQueryParams
 
 router = APIRouter(
     prefix="/cultivars",
-    tags=["Сорти рослин"],
+    tags=["cultivars"],
     deprecated=True,
     generate_unique_id_function=make_operation_id,
 )

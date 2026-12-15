@@ -26,7 +26,7 @@ from app.schemas.user import UserCreate, UserPublic
 
 router = APIRouter(
     prefix="/auth",
-    tags=["Автентифікація"],
+    tags=["auth"],
     generate_unique_id_function=make_operation_id,
 )
 

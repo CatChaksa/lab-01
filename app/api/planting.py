@@ -12,7 +12,7 @@ from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
 
 router = APIRouter(
     prefix="/plantings",
-    tags=["Висадки партій"],
+    tags=["plantings"],
     dependencies=[Depends(get_current_user)],
     generate_unique_id_function=make_operation_id,
 )

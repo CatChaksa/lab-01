@@ -1,7 +1,7 @@
 {
   "components": {
     "schemas": {
-      "Body________________login": {
+      "Body_auth_login": {
         "properties": {
           "client_id": {
             "anyOf": [
@@ -57,7 +57,7 @@
           "username",
           "password"
         ],
-        "title": "Body_автентифікація_login",
+        "title": "Body_auth_login",
         "type": "object"
       },
       "CultivarCreate": {
@@ -759,7 +759,7 @@
     "/api/v1/auth/logout": {
       "post": {
         "description": "Відкликає всі refresh-токени в сімействі (`family_id`), до якого належить переданий токен, та повертає `204 No Content`.",
-        "operationId": "автентифікація_logout",
+        "operationId": "auth_logout",
         "requestBody": {
           "content": {
             "application/json": {
@@ -787,14 +787,14 @@
         },
         "summary": "Вихід і відкликання сімейства refresh-токенів",
         "tags": [
-          "Автентифікація"
+          "auth"
         ]
       }
     },
     "/api/v1/auth/me": {
       "get": {
         "description": "Повертає дані поточного автентифікованого користувача за Bearer access-токеном.",
-        "operationId": "автентифікація_read_users_me",
+        "operationId": "auth_read_users_me",
         "responses": {
           "200": {
             "content": {
@@ -824,14 +824,14 @@
         ],
         "summary": "Профіль поточного користувача",
         "tags": [
-          "Автентифікація"
+          "auth"
         ]
       }
     },
     "/api/v1/auth/refresh": {
       "post": {
         "description": "Виконує ротацію `refresh_token`: позначає використаний токен як відкликаний і повертає нову пару токенів у тій самій `family_id`. Повторне використання або прострочений/відкликаний токен повертає `401`.",
-        "operationId": "автентифікація_refresh_tokens",
+        "operationId": "auth_refresh_tokens",
         "requestBody": {
           "content": {
             "application/json": {
@@ -876,14 +876,14 @@
         },
         "summary": "Оновити access та refresh токени",
         "tags": [
-          "Автентифікація"
+          "auth"
         ]
       }
     },
     "/api/v1/auth/register": {
       "post": {
         "description": "Створює обліковий запис користувача з роллю `user` та повертає `201 Created`. Якщо `email` уже зайнятий — повертає `409 Conflict`.",
-        "operationId": "автентифікація_register",
+        "operationId": "auth_register",
         "requestBody": {
           "content": {
             "application/json": {
@@ -928,19 +928,19 @@
         },
         "summary": "Реєстрація нового користувача",
         "tags": [
-          "Автентифікація"
+          "auth"
         ]
       }
     },
     "/api/v1/auth/token": {
       "post": {
         "description": "Приймає форму `application/x-www-form-urlencoded` (`username` = email, `password`). Повертає `access_token` (TTL 900 с) та `refresh_token` (TTL 30 діб). При невірній пошті чи паролі повертає `401` із константною затримкою.",
-        "operationId": "автентифікація_login",
+        "operationId": "auth_login",
         "requestBody": {
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/Body________________login"
+                "$ref": "#/components/schemas/Body_auth_login"
               }
             }
           },
@@ -980,7 +980,7 @@
         },
         "summary": "Вхід і отримання пари токенів",
         "tags": [
-          "Автентифікація"
+          "auth"
         ]
       }
     },
@@ -988,7 +988,7 @@
       "get": {
         "deprecated": true,
         "description": "Повертає список сортів рослин (маршрут v1 позначено як `deprecated`; за замовчуванням сортується за `name`). Підтримує фільтрацію за `crop_type`, межами `min_vegetation_days` / `max_vegetation_days` та пагінацію через `limit` і `offset`.",
-        "operationId": "сорти_рослин_list_cultivars",
+        "operationId": "cultivars_list_cultivars",
         "parameters": [
           {
             "description": "Фільтр за типом культури",
@@ -1104,7 +1104,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CultivarPublic"
                   },
-                  "title": "Response Сорти Рослин List Cultivars",
+                  "title": "Response Cultivars List Cultivars",
                   "type": "array"
                 }
               }
@@ -1139,13 +1139,13 @@
         ],
         "summary": "Список сортів із фільтрацією та сортуванням",
         "tags": [
-          "Сорти рослин"
+          "cultivars"
         ]
       },
       "post": {
         "deprecated": true,
         "description": "Додає новий сорт до каталогу та повертає заголовок `Location` із адресою створеного ресурсу. Якщо `registration_number` уже зайнятий — повертає `409`.",
-        "operationId": "сорти_рослин_create_cultivar",
+        "operationId": "cultivars_create_cultivar",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1205,7 +1205,7 @@
         ],
         "summary": "Створити сорт рослини",
         "tags": [
-          "Сорти рослин"
+          "cultivars"
         ]
       }
     },
@@ -1213,7 +1213,7 @@
       "delete": {
         "deprecated": true,
         "description": "Видаляє сорт за `cultivar_id` і повертає `204 No Content`. Доступно лише користувачам із роллю `admin` (`403` для інших ролей).",
-        "operationId": "сорти_рослин_delete_cultivar",
+        "operationId": "cultivars_delete_cultivar",
         "parameters": [
           {
             "in": "path",
@@ -1267,13 +1267,13 @@
         ],
         "summary": "Видалити сорт",
         "tags": [
-          "Сорти рослин"
+          "cultivars"
         ]
       },
       "get": {
         "deprecated": true,
         "description": "Повертає картку сорту за `cultivar_id` разом із заголовками `Deprecation` і `Sunset`. Після настання `SUNSET` повертає `410 Gone` із посиланням на `/api/v2/cultivars`.",
-        "operationId": "сорти_рослин_get_cultivar",
+        "operationId": "cultivars_get_cultivar",
         "parameters": [
           {
             "in": "path",
@@ -1344,13 +1344,13 @@
         ],
         "summary": "Отримати сорт за ID",
         "tags": [
-          "Сорти рослин"
+          "cultivars"
         ]
       },
       "patch": {
         "deprecated": true,
         "description": "Частково оновлює поля сорту за `cultivar_id`. Порожнє тіло запиту відхиляється з `422`, а відсутній запис — з `404`.",
-        "operationId": "сорти_рослин_update_cultivar",
+        "operationId": "cultivars_update_cultivar",
         "parameters": [
           {
             "in": "path",
@@ -1421,14 +1421,14 @@
         ],
         "summary": "Оновити дані сорту",
         "tags": [
-          "Сорти рослин"
+          "cultivars"
         ]
       }
     },
     "/api/v1/plantings": {
       "get": {
         "description": "Повертає сторінку висадок поточного авторизованого користувача з пагінацією `limit` та `offset`. Чужі записи не повертаються.",
-        "operationId": "висадки_партій_list_plantings",
+        "operationId": "plantings_list_plantings",
         "parameters": [
           {
             "description": "Кількість записів на сторінці (від 1 до 100, за замовчуванням 20).",
@@ -1466,7 +1466,7 @@
                   "items": {
                     "$ref": "#/components/schemas/PlantingPublic"
                   },
-                  "title": "Response Висадки Партій List Plantings",
+                  "title": "Response Plantings List Plantings",
                   "type": "array"
                 }
               }
@@ -1501,12 +1501,12 @@
         ],
         "summary": "Список висадок користувача",
         "tags": [
-          "Висадки партій"
+          "plantings"
         ]
       },
       "post": {
         "description": "Створює нову висадку для поточного користувача. За замовчуванням висадка отримує статус `active`.",
-        "operationId": "висадки_партій_create_planting",
+        "operationId": "plantings_create_planting",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1556,14 +1556,14 @@
         ],
         "summary": "Створити висадку",
         "tags": [
-          "Висадки партій"
+          "plantings"
         ]
       }
     },
     "/api/v1/plantings/{planting_id}": {
       "delete": {
         "description": "Видаляє висадку поточного користувача за ID і повертає `204 No Content`. Якщо запис не знайдено або належить іншому користувачу — повертає `404`.",
-        "operationId": "висадки_партій_delete_planting",
+        "operationId": "plantings_delete_planting",
         "parameters": [
           {
             "in": "path",
@@ -1617,12 +1617,12 @@
         ],
         "summary": "Видалити висадку",
         "tags": [
-          "Висадки партій"
+          "plantings"
         ]
       },
       "get": {
         "description": "Повертає картку висадки за ідентифікатором, якщо вона належить поточному користувачу. Для неіснуючих та чужих висадок повертає `404`.",
-        "operationId": "висадки_партій_get_planting",
+        "operationId": "plantings_get_planting",
         "parameters": [
           {
             "in": "path",
@@ -1683,12 +1683,12 @@
         ],
         "summary": "Отримати висадку за ID",
         "tags": [
-          "Висадки партій"
+          "plantings"
         ]
       },
       "patch": {
         "description": "Частково оновлює поля висадки поточного користувача. Зміна заборонена для висадок у статусах `completed` та `cancelled` (`409`). Порожнє тіло запиту відхиляється (`422`).",
-        "operationId": "висадки_партій_update_planting",
+        "operationId": "plantings_update_planting",
         "parameters": [
           {
             "in": "path",
@@ -1769,7 +1769,7 @@
         ],
         "summary": "Оновити висадку",
         "tags": [
-          "Висадки партій"
+          "plantings"
         ]
       }
     },
@@ -1855,15 +1855,15 @@
   "tags": [
     {
       "description": "Каталог сортів: створення, перегляд, пошук/фільтрація, оновлення та видалення.",
-      "name": "Сорти рослин"
+      "name": "cultivars"
     },
     {
       "description": "Облік висадок партій насіння та контроль доступу власника ресурсу.",
-      "name": "Висадки партій"
+      "name": "plantings"
     },
     {
       "description": "Реєстрація, вхід, оновлення/відкликання refresh-токенів і профіль користувача.",
-      "name": "Автентифікація"
+      "name": "auth"
     },
     {
       "description": "Друга версія окремих маршрутів каталогу сортів.",
