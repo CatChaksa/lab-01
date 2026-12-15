@@ -72,3 +72,7 @@ async def on_crash(request: Request, exc: Exception):
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}
+
+@app.get("/boom")
+async def boom():
+    return 1 / 0
