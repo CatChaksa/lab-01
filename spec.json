@@ -239,27 +239,46 @@
         "type": "object"
       },
       "CultivarV2": {
+        "example": {
+          "crop_type": "Пшениця",
+          "id": 1,
+          "name": "Пшениця озима Миронівська",
+          "registration_number": "12345678",
+          "vegetation_days": {
+            "max": 280,
+            "min": 30
+          }
+        },
         "properties": {
           "crop_type": {
+            "description": "Культура (пшениця, кукурудза тощо).",
+            "maxLength": 50,
+            "minLength": 3,
             "title": "Crop Type",
             "type": "string"
           },
           "id": {
+            "description": "Унікальний ідентифікатор сорту.",
+            "exclusiveMinimum": 0.0,
             "title": "Id",
             "type": "integer"
           },
           "name": {
+            "description": "Назва сорту рослини.",
+            "maxLength": 100,
+            "minLength": 2,
             "title": "Name",
             "type": "string"
           },
           "registration_number": {
+            "description": "Реєстраційний номер сорту (6-10 латинських літер або цифр).",
+            "pattern": "^[A-Z0-9]{6,10}$",
             "title": "Registration Number",
             "type": "string"
           },
           "vegetation_days": {
-            "additionalProperties": true,
-            "title": "Vegetation Days",
-            "type": "object"
+            "$ref": "#/components/schemas/VegetationWindow",
+            "description": "Інтервал тривалості вегетації у форматі об'єкта з `min` та `max`."
           }
         },
         "required": [
@@ -270,19 +289,6 @@
           "registration_number"
         ],
         "title": "CultivarV2",
-        "type": "object"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
         "type": "object"
       },
       "PlantingCreate": {
@@ -552,8 +558,13 @@
         "type": "object"
       },
       "RefreshRequest": {
+        "example": {
+          "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.refresh_token"
+        },
         "properties": {
           "refresh_token": {
+            "description": "Активний refresh-токен, отриманий під час входу або попереднього оновлення.",
+            "minLength": 10,
             "title": "Refresh Token",
             "type": "string"
           }
@@ -562,6 +573,44 @@
           "refresh_token"
         ],
         "title": "RefreshRequest",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "example": {
+          "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.access_token",
+          "expires_in": 900,
+          "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.refresh_token",
+          "token_type": "bearer"
+        },
+        "properties": {
+          "access_token": {
+            "description": "JWT access-токен для заголовка Authorization: Bearer.",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "Час життя access-токена в секундах.",
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "description": "Одноразовий refresh-токен із ротацією.",
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "default": "bearer",
+            "description": "Тип токена авторизації.",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "TokenResponse",
         "type": "object"
       },
       "UserCreate": {
@@ -617,44 +666,28 @@
         "title": "UserPublic",
         "type": "object"
       },
-      "ValidationError": {
+      "VegetationWindow": {
         "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
+          "max": {
+            "description": "Максимальний вегетаційний період сорту у днях.",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Max",
+            "type": "integer"
           },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
-            "type": "string"
-          },
-          "type": {
-            "title": "Error Type",
-            "type": "string"
+          "min": {
+            "description": "Мінімальний поріг вегетації у днях.",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Min",
+            "type": "integer"
           }
         },
         "required": [
-          "loc",
-          "msg",
-          "type"
+          "min",
+          "max"
         ],
-        "title": "ValidationError",
+        "title": "VegetationWindow",
         "type": "object"
       }
     },
@@ -679,6 +712,7 @@
   "paths": {
     "/api/v1/auth/logout": {
       "post": {
+        "description": "Відкликає всі refresh-токени в сімействі (`family_id`), до якого належить переданий токен, та повертає `204 No Content`.",
         "operationId": "автентифікація_logout",
         "requestBody": {
           "content": {
@@ -698,14 +732,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних."
           }
         },
-        "summary": "Logout",
+        "summary": "Вихід і відкликання сімейства refresh-токенів",
         "tags": [
           "Автентифікація"
         ]
@@ -713,6 +747,7 @@
     },
     "/api/v1/auth/me": {
       "get": {
+        "description": "Повертає дані поточного автентифікованого користувача за Bearer access-токеном.",
         "operationId": "автентифікація_read_users_me",
         "responses": {
           "200": {
@@ -724,6 +759,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невірні облікові дані або недійсний / відкликаний / прострочений токен."
           }
         },
         "security": [
@@ -731,7 +776,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Read Users Me",
+        "summary": "Профіль поточного користувача",
         "tags": [
           "Автентифікація"
         ]
@@ -739,6 +784,7 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
+        "description": "Виконує ротацію `refresh_token`: позначає використаний токен як відкликаний і повертає нову пару токенів у тій самій `family_id`. Повторне використання або прострочений/відкликаний токен повертає `401`.",
         "operationId": "автентифікація_refresh_tokens",
         "requestBody": {
           "content": {
@@ -754,23 +800,35 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невірні облікові дані або недійсний / відкликаний / прострочений токен."
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних."
           }
         },
-        "summary": "Refresh Tokens",
+        "summary": "Оновити access та refresh токени",
         "tags": [
           "Автентифікація"
         ]
@@ -778,6 +836,7 @@
     },
     "/api/v1/auth/register": {
       "post": {
+        "description": "Створює обліковий запис користувача з роллю `user` та повертає `201 Created`. Якщо `email` уже зайнятий — повертає `409 Conflict`.",
         "operationId": "автентифікація_register",
         "requestBody": {
           "content": {
@@ -800,18 +859,28 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Користувач із такою електронною поштою вже зареєстрований."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних."
           }
         },
-        "summary": "Register",
+        "summary": "Реєстрація нового користувача",
         "tags": [
           "Автентифікація"
         ]
@@ -819,6 +888,7 @@
     },
     "/api/v1/auth/token": {
       "post": {
+        "description": "Приймає форму `application/x-www-form-urlencoded` (`username` = email, `password`). Повертає `access_token` (TTL 900 с) та `refresh_token` (TTL 30 діб). При невірній пошті чи паролі повертає `401` із константною затримкою.",
         "operationId": "автентифікація_login",
         "requestBody": {
           "content": {
@@ -834,23 +904,35 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невірні облікові дані або недійсний / відкликаний / прострочений токен."
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних."
           }
         },
-        "summary": "Login",
+        "summary": "Вхід і отримання пари токенів",
         "tags": [
           "Автентифікація"
         ]
@@ -1635,6 +1717,7 @@
     },
     "/api/v2/cultivars/{cultivar_id}": {
       "get": {
+        "description": "Повертає картку сорту у форматі v2, де `vegetation_days` представлено об'єктом `{\"min\": 30, \"max\": <vegetation_days>}` замість скалярного числа у v1.",
         "operationId": "v2_get_cultivar_v2",
         "parameters": [
           {
@@ -1658,15 +1741,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сорт із вказаним ID не знайдено."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Некоректний формат ідентифікатора `cultivar_id`."
           }
         },
         "security": [
@@ -1674,7 +1777,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Get Cultivar V2",
+        "summary": "Отримати сорт за ID (версія v2)",
         "tags": [
           "v2"
         ]
