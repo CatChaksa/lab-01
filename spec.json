@@ -1,0 +1,1904 @@
+{
+  "components": {
+    "schemas": {
+      "Body_auth_login": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          },
+          "grant_type": {
+            "anyOf": [
+              {
+                "pattern": "^password$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "password": {
+            "format": "password",
+            "title": "Password",
+            "type": "string"
+          },
+          "scope": {
+            "default": "",
+            "title": "Scope",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_auth_login",
+        "type": "object"
+      },
+      "CultivarCreate": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "crop_type": "Пшениця",
+            "name": "Пшениця озима Миронівська",
+            "registration_number": "12345678",
+            "vegetation_days": 280
+          }
+        ],
+        "properties": {
+          "crop_type": {
+            "description": "Культура (пшениця, кукурудза, соняшник тощо)",
+            "examples": [
+              "Пшениця"
+            ],
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "name": {
+            "description": "Назва сорту рослини",
+            "examples": [
+              "Пшениця озима Миронівська"
+            ],
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Реєстраційний номер сорту (6-10 літер або цифр)",
+            "examples": [
+              "12345678"
+            ],
+            "pattern": "^[A-Z0-9]{6,10}$",
+            "title": "Registration Number",
+            "type": "string"
+          },
+          "vegetation_days": {
+            "description": "Вегетаційний період у днях",
+            "examples": [
+              280
+            ],
+            "maximum": 365.0,
+            "minimum": 30.0,
+            "title": "Vegetation Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "crop_type",
+          "vegetation_days",
+          "registration_number"
+        ],
+        "title": "CultivarCreate",
+        "type": "object"
+      },
+      "CultivarPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "crop_type": {
+            "description": "Культура (пшениця, кукурудза, соняшник тощо)",
+            "examples": [
+              "Пшениця"
+            ],
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Назва сорту рослини",
+            "examples": [
+              "Пшениця озима Миронівська"
+            ],
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Реєстраційний номер сорту (6-10 літер або цифр)",
+            "examples": [
+              "12345678"
+            ],
+            "pattern": "^[A-Z0-9]{6,10}$",
+            "title": "Registration Number",
+            "type": "string"
+          },
+          "vegetation_days": {
+            "description": "Вегетаційний період у днях",
+            "examples": [
+              280
+            ],
+            "maximum": 365.0,
+            "minimum": 30.0,
+            "title": "Vegetation Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "crop_type",
+          "vegetation_days",
+          "registration_number",
+          "id"
+        ],
+        "title": "CultivarPublic",
+        "type": "object"
+      },
+      "CultivarUpdate": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "registration_number": "87654321",
+            "vegetation_days": 290
+          }
+        ],
+        "properties": {
+          "crop_type": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлена культура",
+            "title": "Crop Type"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлена назва сорту рослини",
+            "title": "Name"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{6,10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлений реєстраційний номер (6-10 цифр)",
+            "title": "Registration Number"
+          },
+          "vegetation_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 30.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлений вегетаційний період у днях (30..365)",
+            "title": "Vegetation Days"
+          }
+        },
+        "title": "CultivarUpdate",
+        "type": "object"
+      },
+      "CultivarV2": {
+        "example": {
+          "crop_type": "Пшениця",
+          "id": 1,
+          "name": "Пшениця озима Миронівська",
+          "registration_number": "12345678",
+          "vegetation_days": {
+            "max": 280,
+            "min": 30
+          }
+        },
+        "properties": {
+          "crop_type": {
+            "description": "Культура (пшениця, кукурудза тощо).",
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "id": {
+            "description": "Унікальний ідентифікатор сорту.",
+            "exclusiveMinimum": 0.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Назва сорту рослини.",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Реєстраційний номер сорту (6-10 латинських літер або цифр).",
+            "pattern": "^[A-Z0-9]{6,10}$",
+            "title": "Registration Number",
+            "type": "string"
+          },
+          "vegetation_days": {
+            "$ref": "#/components/schemas/VegetationWindow",
+            "description": "Інтервал тривалості вегетації у форматі об'єкта з `min` та `max`."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "crop_type",
+          "vegetation_days",
+          "registration_number"
+        ],
+        "title": "CultivarV2",
+        "type": "object"
+      },
+      "PlantingCreate": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "agronomist_name": "Іваненко Іван Іванович",
+            "area_hectares": 15.5,
+            "cultivar_id": 1,
+            "planting_date": "2026-05-10",
+            "seed_amount_kg": 250.0,
+            "status": "active"
+          }
+        ],
+        "properties": {
+          "agronomist_name": {
+            "description": "ПІБ агронома",
+            "examples": [
+              "Іваненко Іван Іванович"
+            ],
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Agronomist Name",
+            "type": "string"
+          },
+          "area_hectares": {
+            "description": "Площа висадки в гектарах",
+            "examples": [
+              15.5
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Area Hectares",
+            "type": "number"
+          },
+          "cultivar_id": {
+            "description": "ID сорту рослини",
+            "exclusiveMinimum": 0.0,
+            "title": "Cultivar Id",
+            "type": "integer"
+          },
+          "planting_date": {
+            "description": "Дата висадки",
+            "format": "date",
+            "title": "Planting Date",
+            "type": "string"
+          },
+          "seed_amount_kg": {
+            "description": "Кількість насіння в кілограмах",
+            "examples": [
+              250.0
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 50000.0,
+            "title": "Seed Amount Kg",
+            "type": "number"
+          },
+          "status": {
+            "default": "active",
+            "description": "Статус висадки: active, completed або cancelled",
+            "pattern": "^(active|completed|cancelled)$",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cultivar_id",
+          "agronomist_name",
+          "planting_date",
+          "area_hectares",
+          "seed_amount_kg"
+        ],
+        "title": "PlantingCreate",
+        "type": "object"
+      },
+      "PlantingPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "agronomist_name": {
+            "description": "ПІБ агронома",
+            "examples": [
+              "Іваненко Іван Іванович"
+            ],
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Agronomist Name",
+            "type": "string"
+          },
+          "area_hectares": {
+            "description": "Площа висадки в гектарах",
+            "examples": [
+              15.5
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Area Hectares",
+            "type": "number"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "cultivar_id": {
+            "description": "ID сорту рослини",
+            "exclusiveMinimum": 0.0,
+            "title": "Cultivar Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "planting_date": {
+            "description": "Дата висадки",
+            "format": "date",
+            "title": "Planting Date",
+            "type": "string"
+          },
+          "seed_amount_kg": {
+            "description": "Кількість насіння в кілограмах",
+            "examples": [
+              250.0
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 50000.0,
+            "title": "Seed Amount Kg",
+            "type": "number"
+          },
+          "status": {
+            "default": "active",
+            "description": "Статус висадки: active, completed або cancelled",
+            "pattern": "^(active|completed|cancelled)$",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cultivar_id",
+          "agronomist_name",
+          "planting_date",
+          "area_hectares",
+          "seed_amount_kg",
+          "id"
+        ],
+        "title": "PlantingPublic",
+        "type": "object"
+      },
+      "PlantingUpdate": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "area_hectares": 20.0,
+            "seed_amount_kg": 310.0
+          }
+        ],
+        "properties": {
+          "agronomist_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлений ПІБ агронома",
+            "title": "Agronomist Name"
+          },
+          "area_hectares": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлена площа висадки в гектарах",
+            "title": "Area Hectares"
+          },
+          "cultivar_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Новий ID сорту рослини",
+            "title": "Cultivar Id"
+          },
+          "planting_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлена дата висадки",
+            "title": "Planting Date"
+          },
+          "seed_amount_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 50000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оновлена кількість насіння в кілограмах",
+            "title": "Seed Amount Kg"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "pattern": "^(active|completed|cancelled)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Новий статус висадки: active, completed або cancelled",
+            "title": "Status"
+          }
+        },
+        "title": "PlantingUpdate",
+        "type": "object"
+      },
+      "Problem": {
+        "additionalProperties": true,
+        "example": {
+          "detail": "Висадку не знайдено",
+          "instance": "/api/v1/plantings/999",
+          "status": 404,
+          "title": "Ресурс не знайдено",
+          "type": "https://seed-lab.local/errors/not-found"
+        },
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "instance": {
+            "default": "",
+            "title": "Instance",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "example": {
+          "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.refresh_token"
+        },
+        "properties": {
+          "refresh_token": {
+            "description": "Активний refresh-токен, отриманий під час входу або попереднього оновлення.",
+            "minLength": 10,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "example": {
+          "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.access_token",
+          "expires_in": 900,
+          "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.refresh_token",
+          "token_type": "bearer"
+        },
+        "properties": {
+          "access_token": {
+            "description": "JWT access-токен для заголовка Authorization: Bearer.",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "Час життя access-токена в секундах.",
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "description": "Одноразовий refresh-токен із ротацією.",
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "default": "bearer",
+            "description": "Тип токена авторизації.",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
+      "UserCreate": {
+        "examples": [
+          {
+            "email": "agronom@example.com",
+            "password": "StrongPassword123"
+          }
+        ],
+        "properties": {
+          "email": {
+            "description": "Електронна пошта користувача",
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "description": "Пароль (мінімум 8 символів)",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "UserCreate",
+        "type": "object"
+      },
+      "UserPublic": {
+        "properties": {
+          "email": {
+            "description": "Електронна пошта користувача",
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "id",
+          "role",
+          "is_active"
+        ],
+        "title": "UserPublic",
+        "type": "object"
+      },
+      "VegetationWindow": {
+        "properties": {
+          "max": {
+            "description": "Максимальний вегетаційний період сорту у днях.",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "description": "Мінімальний поріг вегетації у днях.",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "title": "VegetationWindow",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/v1/auth/token"
+          }
+        },
+        "type": "oauth2"
+      }
+    }
+  },
+  "info": {
+    "description": "API насіннєвої лабораторії для роботи з сортами рослин та висадками партій.\n\n- Автентифікація: Bearer JWT (`access` та `refresh` токени).\n- Помилки: формат `application/problem+json` (RFC 9457).",
+    "title": "Насіннєва лабораторія",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/auth/logout": {
+      "post": {
+        "description": "Відкликає всі refresh-токени в сімействі (`family_id`), до якого належить переданий токен, та повертає `204 No Content`.",
+        "operationId": "auth_logout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних."
+          }
+        },
+        "summary": "Вихід і відкликання сімейства refresh-токенів",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "description": "Повертає дані поточного автентифікованого користувача за Bearer access-токеном.",
+        "operationId": "auth_read_users_me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невірні облікові дані або недійсний / відкликаний / прострочений токен."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Профіль поточного користувача",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "description": "Виконує ротацію `refresh_token`: позначає використаний токен як відкликаний і повертає нову пару токенів у тій самій `family_id`. Повторне використання або прострочений/відкликаний токен повертає `401`.",
+        "operationId": "auth_refresh_tokens",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невірні облікові дані або недійсний / відкликаний / прострочений токен."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних."
+          }
+        },
+        "summary": "Оновити access та refresh токени",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "description": "Створює обліковий запис користувача з роллю `user` та повертає `201 Created`. Якщо `email` уже зайнятий — повертає `409 Conflict`.",
+        "operationId": "auth_register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Користувач із такою електронною поштою вже зареєстрований."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних."
+          }
+        },
+        "summary": "Реєстрація нового користувача",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/token": {
+      "post": {
+        "description": "Приймає форму `application/x-www-form-urlencoded` (`username` = email, `password`). Повертає `access_token` (TTL 900 с) та `refresh_token` (TTL 30 діб). При невірній пошті чи паролі повертає `401` із константною затримкою.",
+        "operationId": "auth_login",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_auth_login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невірні облікові дані або недійсний / відкликаний / прострочений токен."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних."
+          }
+        },
+        "summary": "Вхід і отримання пари токенів",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/cultivars": {
+      "get": {
+        "deprecated": true,
+        "description": "Повертає список сортів рослин (маршрут v1 позначено як `deprecated`; за замовчуванням сортується за `name`). Підтримує фільтрацію за `crop_type`, межами `min_vegetation_days` / `max_vegetation_days` та пагінацію через `limit` і `offset`.",
+        "operationId": "cultivars_list_cultivars",
+        "parameters": [
+          {
+            "description": "Фільтр за типом культури",
+            "in": "query",
+            "name": "crop_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Фільтр за типом культури",
+              "title": "Crop Type"
+            }
+          },
+          {
+            "description": "Мінімальна тривалість вегетації у днях",
+            "in": "query",
+            "name": "min_vegetation_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 30,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Мінімальна тривалість вегетації у днях",
+              "title": "Min Vegetation Days"
+            }
+          },
+          {
+            "description": "Максимальна тривалість вегетації у днях",
+            "in": "query",
+            "name": "max_vegetation_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 30,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Максимальна тривалість вегетації у днях",
+              "title": "Max Vegetation Days"
+            }
+          },
+          {
+            "description": "Поле сортування (`name`, `-name`, `vegetation_days`, `-vegetation_days`)",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "name",
+              "description": "Поле сортування (`name`, `-name`, `vegetation_days`, `-vegetation_days`)",
+              "enum": [
+                "name",
+                "-name",
+                "vegetation_days",
+                "-vegetation_days"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Кількість записів на сторінці (1..100)",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Кількість записів на сторінці (1..100)",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Зміщення від початку вибірки (>= 0)",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "Зміщення від початку вибірки (>= 0)",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CultivarPublic"
+                  },
+                  "title": "Response Cultivars List Cultivars",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Список сортів із фільтрацією та сортуванням",
+        "tags": [
+          "cultivars"
+        ]
+      },
+      "post": {
+        "deprecated": true,
+        "description": "Додає новий сорт до каталогу та повертає заголовок `Location` із адресою створеного ресурсу. Якщо `registration_number` уже зайнятий — повертає `409`.",
+        "operationId": "cultivars_create_cultivar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "sunflower": {
+                  "summary": "Олійна культура",
+                  "value": {
+                    "crop_type": "sunflower",
+                    "name": "Збруч",
+                    "registration_number": "ACC1002",
+                    "vegetation_days": 105
+                  }
+                },
+                "wheat": {
+                  "summary": "Зернова культура",
+                  "value": {
+                    "crop_type": "wheat",
+                    "name": "Миронівська 808",
+                    "registration_number": "ACC1001",
+                    "vegetation_days": 280
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CultivarCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Конфлікт: сорт із таким `registration_number` уже існує."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Створити сорт рослини",
+        "tags": [
+          "cultivars"
+        ]
+      }
+    },
+    "/api/v1/cultivars/{cultivar_id}": {
+      "delete": {
+        "deprecated": true,
+        "description": "Видаляє сорт за `cultivar_id` і повертає `204 No Content`. Доступно лише користувачам із роллю `admin` (`403` для інших ролей).",
+        "operationId": "cultivars_delete_cultivar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Недостатньо прав (потрібна роль `admin`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Видалити сорт",
+        "tags": [
+          "cultivars"
+        ]
+      },
+      "get": {
+        "deprecated": true,
+        "description": "Повертає картку сорту за `cultivar_id` разом із заголовками `Deprecation` і `Sunset`. Після настання `SUNSET` повертає `410 Gone` із посиланням на `/api/v2/cultivars`.",
+        "operationId": "cultivars_get_cultivar",
+        "parameters": [
+          {
+            "examples": {
+              "existing": {
+                "summary": "Існуючий сорт",
+                "value": 1
+              },
+              "not_found": {
+                "summary": "Неіснуючий ID (404)",
+                "value": 999999
+              }
+            },
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сорт із вказаним ID не знайдено."
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Версію v1 вимкнено після дати sunset (`2026-12-31T23:59:59Z`)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Отримати сорт за ID",
+        "tags": [
+          "cultivars"
+        ]
+      },
+      "patch": {
+        "deprecated": true,
+        "description": "Частково оновлює поля сорту за `cultivar_id`. Порожнє тіло запиту відхиляється з `422`, а відсутній запис — з `404`.",
+        "operationId": "cultivars_update_cultivar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CultivarUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сорт із вказаним ID не знайдено."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Оновити дані сорту",
+        "tags": [
+          "cultivars"
+        ]
+      }
+    },
+    "/api/v1/plantings": {
+      "get": {
+        "description": "Повертає сторінку висадок поточного авторизованого користувача з пагінацією `limit` та `offset`. Чужі записи не повертаються.",
+        "operationId": "plantings_list_plantings",
+        "parameters": [
+          {
+            "description": "Кількість записів на сторінці (від 1 до 100, за замовчуванням 20).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Кількість записів на сторінці (від 1 до 100, за замовчуванням 20).",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Зміщення від початку списку (не менше 0, за замовчуванням 0).",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "Зміщення від початку списку (не менше 0, за замовчуванням 0).",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlantingPublic"
+                  },
+                  "title": "Response Plantings List Plantings",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Список висадок користувача",
+        "tags": [
+          "plantings"
+        ]
+      },
+      "post": {
+        "description": "Створює нову висадку для поточного користувача. За замовчуванням висадка отримує статус `active`.",
+        "operationId": "plantings_create_planting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantingPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Створити висадку",
+        "tags": [
+          "plantings"
+        ]
+      }
+    },
+    "/api/v1/plantings/{planting_id}": {
+      "delete": {
+        "description": "Видаляє висадку поточного користувача за ID і повертає `204 No Content`. Якщо запис не знайдено або належить іншому користувачу — повертає `404`.",
+        "operationId": "plantings_delete_planting",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planting_id",
+            "required": true,
+            "schema": {
+              "title": "Planting Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Висадку не знайдено або вона належить іншому користувачу."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Видалити висадку",
+        "tags": [
+          "plantings"
+        ]
+      },
+      "get": {
+        "description": "Повертає картку висадки за ідентифікатором, якщо вона належить поточному користувачу. Для неіснуючих та чужих висадок повертає `404`.",
+        "operationId": "plantings_get_planting",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planting_id",
+            "required": true,
+            "schema": {
+              "title": "Planting Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantingPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Висадку не знайдено або вона належить іншому користувачу."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Отримати висадку за ID",
+        "tags": [
+          "plantings"
+        ]
+      },
+      "patch": {
+        "description": "Частково оновлює поля висадки поточного користувача. Зміна заборонена для висадок у статусах `completed` та `cancelled` (`409`). Порожнє тіло запиту відхиляється (`422`).",
+        "operationId": "plantings_update_planting",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planting_id",
+            "required": true,
+            "schema": {
+              "title": "Planting Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantingPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Висадку не знайдено або вона належить іншому користувачу."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Конфлікт стану: висадку вже завершено або скасовано."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Оновити висадку",
+        "tags": [
+          "plantings"
+        ]
+      }
+    },
+    "/api/v2/cultivars/{cultivar_id}": {
+      "get": {
+        "description": "Повертає картку сорту у форматі v2, де `vegetation_days` представлено об'єктом `{\"min\": 30, \"max\": <vegetation_days>}` замість скалярного числа у v1.",
+        "operationId": "v2_get_cultivar_v2",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarV2"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сорт із вказаним ID не знайдено."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Некоректний формат ідентифікатора `cultivar_id`."
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Отримати сорт за ID (версія v2)",
+        "tags": [
+          "v2"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Staging",
+      "url": "https://staging.seed-lab.local"
+    },
+    {
+      "description": "Локальний сервер",
+      "url": "http://127.0.0.1:8000"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Каталог сортів: створення, перегляд, пошук/фільтрація, оновлення та видалення.",
+      "name": "cultivars"
+    },
+    {
+      "description": "Облік висадок партій насіння та контроль доступу власника ресурсу.",
+      "name": "plantings"
+    },
+    {
+      "description": "Реєстрація, вхід, оновлення/відкликання refresh-токенів і профіль користувача.",
+      "name": "auth"
+    },
+    {
+      "description": "Друга версія окремих маршрутів каталогу сортів.",
+      "name": "v2"
+    }
+  ]
+}
