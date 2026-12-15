@@ -1149,6 +1149,26 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "examples": {
+                "sunflower": {
+                  "summary": "Олійна культура",
+                  "value": {
+                    "crop_type": "sunflower",
+                    "name": "Збруч",
+                    "registration_number": "ACC1002",
+                    "vegetation_days": 105
+                  }
+                },
+                "wheat": {
+                  "summary": "Зернова культура",
+                  "value": {
+                    "crop_type": "wheat",
+                    "name": "Миронівська 808",
+                    "registration_number": "ACC1001",
+                    "vegetation_days": 280
+                  }
+                }
+              },
               "schema": {
                 "$ref": "#/components/schemas/CultivarCreate"
               }
@@ -1276,10 +1296,21 @@
         "operationId": "cultivars_get_cultivar",
         "parameters": [
           {
+            "examples": {
+              "existing": {
+                "summary": "Існуючий сорт",
+                "value": 1
+              },
+              "not_found": {
+                "summary": "Неіснуючий ID (404)",
+                "value": 999999
+              }
+            },
             "in": "path",
             "name": "cultivar_id",
             "required": true,
             "schema": {
+              "minimum": 1,
               "title": "Cultivar Id",
               "type": "integer"
             }

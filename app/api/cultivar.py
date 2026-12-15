@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Body, Depends, Path, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth_deps import CurrentUser, require_roles
@@ -98,7 +98,16 @@ async def list_cultivars(
     },
 )
 async def get_cultivar(
-    cultivar_id: int,
+    cultivar_id: Annotated[
+        int,
+        Path(
+            ge=1,
+            openapi_examples={
+                "existing": {"summary": "Існуючий сорт", "value": 1},
+                "not_found": {"summary": "Неіснуючий ID (404)", "value": 999999},
+            },
+        ),
+    ],
     current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
     response: Response,
@@ -134,7 +143,31 @@ async def get_cultivar(
     },
 )
 async def create_cultivar(
-    data: CultivarCreate,
+    data: Annotated[
+        CultivarCreate,
+        Body(
+            openapi_examples={
+                "wheat": {
+                    "summary": "Зернова культура",
+                    "value": {
+                        "name": "Миронівська 808",
+                        "registration_number": "ACC1001",
+                        "crop_type": "wheat",
+                        "vegetation_days": 280,
+                    },
+                },
+                "sunflower": {
+                    "summary": "Олійна культура",
+                    "value": {
+                        "name": "Збруч",
+                        "registration_number": "ACC1002",
+                        "crop_type": "sunflower",
+                        "vegetation_days": 105,
+                    },
+                },
+            }
+        ),
+    ],
     response: Response,
     current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -148,7 +181,6 @@ async def create_cultivar(
     new_cultivar = await repo.create(data.model_dump())
     response.headers["Location"] = f"/api/v1/cultivars/{new_cultivar.id}"
     return CultivarPublic.model_validate(new_cultivar)
-
 
 @router.patch(
     "/{cultivar_id}",
