@@ -7,11 +7,13 @@ from app.api.auth_deps import CurrentUser, get_current_user
 from app.repositories.planting import PlantingRepository
 from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
 from app.errors import NotFound, PlantingClosed, ValidationError
+from app.api.openapi_ids import make_operation_id
 
 router = APIRouter(
     prefix="/plantings",
     tags=["Висадки партій"],
     dependencies=[Depends(get_current_user)],
+    generate_unique_id_function=make_operation_id,
 )
 
 

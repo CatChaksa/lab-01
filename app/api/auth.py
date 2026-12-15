@@ -16,6 +16,7 @@ from app.core.security import (
 from app.models.user import User
 from app.models.refresh_token import RefreshToken
 from app.schemas.user import UserCreate, UserPublic
+from app.api.openapi_ids import make_operation_id
 
 from app.errors import (
     DuplicateRegistration,
@@ -24,7 +25,7 @@ from app.errors import (
     AppError,
 )
 
-router = APIRouter(prefix="/auth", tags=["Автентифікація"])
+router = APIRouter(prefix="/auth", tags=["Автентифікація"], generate_unique_id_function=make_operation_id,)
 
 
 @router.post("/register", response_model=UserPublic, status_code=status.HTTP_201_CREATED)

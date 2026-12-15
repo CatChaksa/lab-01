@@ -7,8 +7,9 @@ from app.api.deps_db import get_session
 from app.api.auth_deps import CurrentUser
 from app.repositories.cultivar import CultivarRepository
 from app.errors import NotFound
+from app.api.openapi_ids import make_operation_id
 
-router = APIRouter(prefix="/api/v2/cultivars", tags=["v2"])
+router = APIRouter(prefix="/api/v2/cultivars", tags=["v2"], generate_unique_id_function=make_operation_id,)
 
 
 class CultivarV2(BaseModel):

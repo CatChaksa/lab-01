@@ -1,29 +1,69 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from fastapi.encoders import jsonable_encoder
 import logging
 
-from app.api import cultivar, planting, auth
-from app.core.database import engine
-from app.middleware import RequestIdMiddleware
-from app.errors import AppError, problem
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import cultivar, planting, auth, cultivar_v2
+from app.api import auth, cultivar, cultivar_v2, planting
+from app.core.database import engine
+from app.errors import AppError, problem
+from app.middleware import RequestIdMiddleware
+
+API_DESCRIPTION = """
+API насіннєвої лабораторії для роботи з сортами рослин та висадками партій.
+
+- Автентифікація: Bearer JWT (`access` та `refresh` токени).
+- Помилки: формат `application/problem+json` (RFC 9457).
+"""
+
+SERVERS = [
+    {"url": "https://staging.seed-lab.local", "description": "Staging"},
+    {"url": "http://127.0.0.1:8000", "description": "Локальний сервер"},
+]
+
+OPENAPI_TAGS = [
+    {
+        "name": "Сорти рослин",
+        "description": "Каталог сортів: створення, перегляд, пошук/фільтрація, оновлення та видалення.",
+    },
+    {
+        "name": "Висадки партій",
+        "description": "Облік висадок партій насіння та контроль доступу власника ресурсу.",
+    },
+    {
+        "name": "Автентифікація",
+        "description": "Реєстрація, вхід, оновлення/відкликання refresh-токенів і профіль користувача.",
+    },
+    {
+        "name": "v2",
+        "description": "Друга версія окремих маршрутів каталогу сортів.",
+    },
+]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
     await engine.dispose()
 
-app = FastAPI(title="Насіннєва лабораторія", lifespan=lifespan)
+
+app = FastAPI(
+    title="Насіннєва лабораторія",
+    version="1.0.0",
+    description=API_DESCRIPTION.strip(),
+    servers=SERVERS,
+    openapi_tags=OPENAPI_TAGS,
+    lifespan=lifespan,
+)
 
 app.add_middleware(RequestIdMiddleware)
 app.include_router(cultivar.router, prefix="/api/v1")
 app.include_router(planting.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(cultivar_v2.router)
+
 
 @app.exception_handler(AppError)
 async def on_app_error(request: Request, exc: AppError):
@@ -36,6 +76,7 @@ async def on_app_error(request: Request, exc: AppError):
         **exc.extra,
     )
 
+
 @app.exception_handler(RequestValidationError)
 async def on_validation(request: Request, exc: RequestValidationError):
     return problem(
@@ -47,6 +88,7 @@ async def on_validation(request: Request, exc: RequestValidationError):
         errors=jsonable_encoder(exc.errors()),
     )
 
+
 @app.exception_handler(StarletteHTTPException)
 async def on_http(request: Request, exc: StarletteHTTPException):
     return problem(
@@ -56,6 +98,7 @@ async def on_http(request: Request, exc: StarletteHTTPException):
         type=f"https://seed-lab.local/errors/http-{exc.status_code}",
         detail=str(exc.detail),
     )
+
 
 @app.exception_handler(Exception)
 async def on_crash(request: Request, exc: Exception):
@@ -69,10 +112,12 @@ async def on_crash(request: Request, exc: Exception):
         detail=f"Випадок {cid}",
     )
 
-@app.get("/health")
+
+@app.get("/health", include_in_schema=False)
 async def health_check():
     return {"status": "ok"}
 
-@app.get("/boom")
+
+@app.get("/boom", include_in_schema=False)
 async def boom():
     return 1 / 0

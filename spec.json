@@ -1,7 +1,7 @@
 {
   "components": {
     "schemas": {
-      "Body_login_api_v1_auth_token_post": {
+      "Body________________login": {
         "properties": {
           "client_id": {
             "anyOf": [
@@ -57,7 +57,7 @@
           "username",
           "password"
         ],
-        "title": "Body_login_api_v1_auth_token_post",
+        "title": "Body_автентифікація_login",
         "type": "object"
       },
       "CultivarCreate": {
@@ -630,14 +630,15 @@
     }
   },
   "info": {
+    "description": "API насіннєвої лабораторії для роботи з сортами рослин та висадками партій.\n\n- Автентифікація: Bearer JWT (`access` та `refresh` токени).\n- Помилки: формат `application/problem+json` (RFC 9457).",
     "title": "Насіннєва лабораторія",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "openapi": "3.1.0",
   "paths": {
     "/api/v1/auth/logout": {
       "post": {
-        "operationId": "logout_api_v1_auth_logout_post",
+        "operationId": "автентифікація_logout",
         "requestBody": {
           "content": {
             "application/json": {
@@ -671,7 +672,7 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "operationId": "read_users_me_api_v1_auth_me_get",
+        "operationId": "автентифікація_read_users_me",
         "responses": {
           "200": {
             "content": {
@@ -697,7 +698,7 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
-        "operationId": "refresh_tokens_api_v1_auth_refresh_post",
+        "operationId": "автентифікація_refresh_tokens",
         "requestBody": {
           "content": {
             "application/json": {
@@ -736,7 +737,7 @@
     },
     "/api/v1/auth/register": {
       "post": {
-        "operationId": "register_api_v1_auth_register_post",
+        "operationId": "автентифікація_register",
         "requestBody": {
           "content": {
             "application/json": {
@@ -777,12 +778,12 @@
     },
     "/api/v1/auth/token": {
       "post": {
-        "operationId": "login_api_v1_auth_token_post",
+        "operationId": "автентифікація_login",
         "requestBody": {
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/Body_login_api_v1_auth_token_post"
+                "$ref": "#/components/schemas/Body________________login"
               }
             }
           },
@@ -817,7 +818,7 @@
     "/api/v1/cultivars": {
       "get": {
         "deprecated": true,
-        "operationId": "list_cultivars_api_v1_cultivars_get",
+        "operationId": "сорти_рослин_list_cultivars",
         "parameters": [
           {
             "in": "query",
@@ -921,7 +922,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CultivarPublic"
                   },
-                  "title": "Response List Cultivars Api V1 Cultivars Get",
+                  "title": "Response Сорти Рослин List Cultivars",
                   "type": "array"
                 }
               }
@@ -951,7 +952,7 @@
       },
       "post": {
         "deprecated": true,
-        "operationId": "create_cultivar_api_v1_cultivars_post",
+        "operationId": "сорти_рослин_create_cultivar",
         "requestBody": {
           "content": {
             "application/json": {
@@ -998,7 +999,7 @@
     "/api/v1/cultivars/{cultivar_id}": {
       "delete": {
         "deprecated": true,
-        "operationId": "delete_cultivar_api_v1_cultivars__cultivar_id__delete",
+        "operationId": "сорти_рослин_delete_cultivar",
         "parameters": [
           {
             "in": "path",
@@ -1037,7 +1038,7 @@
       },
       "get": {
         "deprecated": true,
-        "operationId": "get_cultivar_api_v1_cultivars__cultivar_id__get",
+        "operationId": "сорти_рослин_get_cultivar",
         "parameters": [
           {
             "in": "path",
@@ -1083,7 +1084,7 @@
       },
       "patch": {
         "deprecated": true,
-        "operationId": "update_cultivar_api_v1_cultivars__cultivar_id__patch",
+        "operationId": "сорти_рослин_update_cultivar",
         "parameters": [
           {
             "in": "path",
@@ -1140,7 +1141,7 @@
     },
     "/api/v1/plantings": {
       "get": {
-        "operationId": "list_plantings_api_v1_plantings_get",
+        "operationId": "висадки_партій_list_plantings",
         "parameters": [
           {
             "in": "query",
@@ -1171,7 +1172,7 @@
                   "items": {
                     "$ref": "#/components/schemas/PlantingPublic"
                   },
-                  "title": "Response List Plantings Api V1 Plantings Get",
+                  "title": "Response Висадки Партій List Plantings",
                   "type": "array"
                 }
               }
@@ -1200,7 +1201,7 @@
         ]
       },
       "post": {
-        "operationId": "create_planting_api_v1_plantings_post",
+        "operationId": "висадки_партій_create_planting",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1246,7 +1247,7 @@
     },
     "/api/v1/plantings/{planting_id}": {
       "delete": {
-        "operationId": "delete_planting_api_v1_plantings__planting_id__delete",
+        "operationId": "висадки_партій_delete_planting",
         "parameters": [
           {
             "in": "path",
@@ -1284,7 +1285,7 @@
         ]
       },
       "get": {
-        "operationId": "get_planting_api_v1_plantings__planting_id__get",
+        "operationId": "висадки_партій_get_planting",
         "parameters": [
           {
             "in": "path",
@@ -1329,7 +1330,7 @@
         ]
       },
       "patch": {
-        "operationId": "update_planting_api_v1_plantings__planting_id__patch",
+        "operationId": "висадки_партій_update_planting",
         "parameters": [
           {
             "in": "path",
@@ -1386,7 +1387,7 @@
     },
     "/api/v2/cultivars/{cultivar_id}": {
       "get": {
-        "operationId": "get_cultivar_v2_api_v2_cultivars__cultivar_id__get",
+        "operationId": "v2_get_cultivar_v2",
         "parameters": [
           {
             "in": "path",
@@ -1430,38 +1431,34 @@
           "v2"
         ]
       }
-    },
-    "/boom": {
-      "get": {
-        "operationId": "boom_boom_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Boom"
-      }
-    },
-    "/health": {
-      "get": {
-        "operationId": "health_check_health_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Health Check"
-      }
     }
-  }
+  },
+  "servers": [
+    {
+      "description": "Staging",
+      "url": "https://staging.seed-lab.local"
+    },
+    {
+      "description": "Локальний сервер",
+      "url": "http://127.0.0.1:8000"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Каталог сортів: створення, перегляд, пошук/фільтрація, оновлення та видалення.",
+      "name": "Сорти рослин"
+    },
+    {
+      "description": "Облік висадок партій насіння та контроль доступу власника ресурсу.",
+      "name": "Висадки партій"
+    },
+    {
+      "description": "Реєстрація, вхід, оновлення/відкликання refresh-токенів і профіль користувача.",
+      "name": "Автентифікація"
+    },
+    {
+      "description": "Друга версія окремих маршрутів каталогу сортів.",
+      "name": "v2"
+    }
+  ]
 }

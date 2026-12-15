@@ -10,8 +10,9 @@ from app.api.auth_deps import CurrentUser, require_roles
 from app.models.user import User
 from app.errors import NotFound, DuplicateRegistration, ValidationError, Gone
 from datetime import datetime, timezone
+from app.api.openapi_ids import make_operation_id
 
-router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"], deprecated=True,)
+router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"], deprecated=True, generate_unique_id_function=make_operation_id,)
 
 SUNSET = datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 
