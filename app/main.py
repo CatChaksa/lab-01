@@ -10,6 +10,8 @@ from app.core.database import engine
 from app.middleware import RequestIdMiddleware
 from app.errors import AppError, problem
 
+from app.api import cultivar, planting, auth, cultivar_v2
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
@@ -21,6 +23,7 @@ app.add_middleware(RequestIdMiddleware)
 app.include_router(cultivar.router, prefix="/api/v1")
 app.include_router(planting.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(cultivar_v2.router)
 
 @app.exception_handler(AppError)
 async def on_app_error(request: Request, exc: AppError):

@@ -46,8 +46,11 @@ async def list_cultivars(
 async def get_cultivar(
     cultivar_id: int,
     current_user: CurrentUser,
-    session: Annotated[AsyncSession, Depends(get_session)]
+    session: Annotated[AsyncSession, Depends(get_session)],
+    response: Response,
 ) -> CultivarPublic:
+    response.headers["Deprecation"] = "true"
+    response.headers["Sunset"] = "Wed, 31 Dec 2026 23:59:59 GMT"
     repo = CultivarRepository(session)
     cultivar = await repo.get_by_id(cultivar_id)
     if not cultivar:

@@ -50,5 +50,5 @@ class CultivarUpdate(BaseModel):
 
 class CultivarPublic(CultivarBase):
     model_config = ConfigDict(from_attributes=True, extra="forbid")
-
     id: int
+    description: str | None = None
