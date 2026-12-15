@@ -1,29 +1,31 @@
-from datetime import date
-from pydantic import BaseModel, Field, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CultivarBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(
-        min_length=2, max_length=100,
+        min_length=2,
+        max_length=100,
         examples=["Пшениця озима Миронівська"],
-        description="Назва сорту рослини"
+        description="Назва сорту рослини",
     )
     crop_type: str = Field(
-        min_length=3, max_length=50,
+        min_length=3,
+        max_length=50,
         examples=["Пшениця"],
-        description="Культура (пшениця, кукурудза, соняшник тощо)"
+        description="Культура (пшениця, кукурудза, соняшник тощо)",
     )
     vegetation_days: int = Field(
-        ge=30, le=365,
+        ge=30,
+        le=365,
         examples=[280],
-        description="Вегетаційний період у днях"
+        description="Вегетаційний період у днях",
     )
     registration_number: str = Field(
         pattern=r"^[A-Z0-9]{6,10}$",
         examples=["12345678"],
-        description="Реєстраційний номер сорту (6-10 цифр)"
+        description="Реєстраційний номер сорту (6-10 літер або цифр)",
     )
 
     @field_validator("name", "crop_type")
@@ -36,16 +38,57 @@ class CultivarBase(BaseModel):
 
 
 class CultivarCreate(CultivarBase):
-    pass 
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Пшениця озима Миронівська",
+                    "crop_type": "Пшениця",
+                    "vegetation_days": 280,
+                    "registration_number": "12345678",
+                }
+            ]
+        },
+    )
 
 
 class CultivarUpdate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "vegetation_days": 290,
+                    "registration_number": "87654321",
+                }
+            ]
+        },
+    )
 
-    name: str | None = Field(None, min_length=2, max_length=100)
-    crop_type: str | None = Field(None, min_length=3, max_length=50)
-    vegetation_days: int | None = Field(None, ge=30, le=365)
-    registration_number: str | None = Field(None, pattern=r"^\d{6,10}$")
+    name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100,
+        description="Оновлена назва сорту рослини",
+    )
+    crop_type: str | None = Field(
+        default=None,
+        min_length=3,
+        max_length=50,
+        description="Оновлена культура",
+    )
+    vegetation_days: int | None = Field(
+        default=None,
+        ge=30,
+        le=365,
+        description="Оновлений вегетаційний період у днях (30..365)",
+    )
+    registration_number: str | None = Field(
+        default=None,
+        pattern=r"^\d{6,10}$",
+        description="Оновлений реєстраційний номер (6-10 цифр)",
+    )
 
 
 class CultivarPublic(CultivarBase):

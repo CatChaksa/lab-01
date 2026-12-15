@@ -1,5 +1,6 @@
 from datetime import date
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PlantingBase(BaseModel):
@@ -7,42 +8,88 @@ class PlantingBase(BaseModel):
 
     cultivar_id: int = Field(gt=0, description="ID сорту рослини")
     agronomist_name: str = Field(
-        min_length=3, max_length=100,
+        min_length=3,
+        max_length=100,
         examples=["Іваненко Іван Іванович"],
-        description="ПІБ агронома"
+        description="ПІБ агронома",
     )
     planting_date: date = Field(description="Дата висадки")
     area_hectares: float = Field(
-        gt=0, le=10000,
+        gt=0,
+        le=10000,
         examples=[15.5],
-        description="Площа висадки в гектарах"
+        description="Площа висадки в гектарах",
     )
     seed_amount_kg: float = Field(
-        gt=0, le=50000,
+        gt=0,
+        le=50000,
         examples=[250.0],
-        description="Кількість насіння в кілограмах"
+        description="Кількість насіння в кілограмах",
     )
     status: str = Field(
-        default="active", 
+        default="active",
         pattern=r"^(active|completed|cancelled)$",
-        description="Статус висадки: active, completed або cancelled"
+        description="Статус висадки: active, completed або cancelled",
     )
 
 
 class PlantingCreate(PlantingBase):
-    pass
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "cultivar_id": 1,
+                    "agronomist_name": "Іваненко Іван Іванович",
+                    "planting_date": "2026-05-10",
+                    "area_hectares": 15.5,
+                    "seed_amount_kg": 250.0,
+                    "status": "active",
+                }
+            ]
+        },
+    )
 
 
 class PlantingUpdate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "area_hectares": 20.0,
+                    "seed_amount_kg": 310.0,
+                }
+            ]
+        },
+    )
 
-    cultivar_id: int | None = Field(None, gt=0)
-    agronomist_name: str | None = Field(None, min_length=3, max_length=100)
-    planting_date: date | None = None
-    area_hectares: float | None = Field(None, gt=0, le=10000)
-    seed_amount_kg: float | None = Field(None, gt=0, le=50000)
+    cultivar_id: int | None = Field(default=None, gt=0, description="Новий ID сорту рослини")
+    agronomist_name: str | None = Field(
+        default=None,
+        min_length=3,
+        max_length=100,
+        description="Оновлений ПІБ агронома",
+    )
+    planting_date: date | None = Field(default=None, description="Оновлена дата висадки")
+    area_hectares: float | None = Field(
+        default=None,
+        gt=0,
+        le=10000,
+        description="Оновлена площа висадки в гектарах",
+    )
+    seed_amount_kg: float | None = Field(
+        default=None,
+        gt=0,
+        le=50000,
+        description="Оновлена кількість насіння в кілограмах",
+    )
+    status: str | None = Field(
+        default=None,
+        pattern=r"^(active|completed|cancelled)$",
+        description="Новий статус висадки: active, completed або cancelled",
+    )
 
-    status: str | None = Field(None, pattern=r"^(active|completed|cancelled)$")
 
 class PlantingPublic(PlantingBase):
     model_config = ConfigDict(from_attributes=True)

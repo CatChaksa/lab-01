@@ -62,6 +62,14 @@
       },
       "CultivarCreate": {
         "additionalProperties": false,
+        "examples": [
+          {
+            "crop_type": "Пшениця",
+            "name": "Пшениця озима Миронівська",
+            "registration_number": "12345678",
+            "vegetation_days": 280
+          }
+        ],
         "properties": {
           "crop_type": {
             "description": "Культура (пшениця, кукурудза, соняшник тощо)",
@@ -84,7 +92,7 @@
             "type": "string"
           },
           "registration_number": {
-            "description": "Реєстраційний номер сорту (6-10 цифр)",
+            "description": "Реєстраційний номер сорту (6-10 літер або цифр)",
             "examples": [
               "12345678"
             ],
@@ -151,7 +159,7 @@
             "type": "string"
           },
           "registration_number": {
-            "description": "Реєстраційний номер сорту (6-10 цифр)",
+            "description": "Реєстраційний номер сорту (6-10 літер або цифр)",
             "examples": [
               "12345678"
             ],
@@ -182,6 +190,12 @@
       },
       "CultivarUpdate": {
         "additionalProperties": false,
+        "examples": [
+          {
+            "registration_number": "87654321",
+            "vegetation_days": 290
+          }
+        ],
         "properties": {
           "crop_type": {
             "anyOf": [
@@ -194,6 +208,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлена культура",
             "title": "Crop Type"
           },
           "name": {
@@ -207,6 +222,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлена назва сорту рослини",
             "title": "Name"
           },
           "registration_number": {
@@ -219,6 +235,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлений реєстраційний номер (6-10 цифр)",
             "title": "Registration Number"
           },
           "vegetation_days": {
@@ -232,6 +249,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлений вегетаційний період у днях (30..365)",
             "title": "Vegetation Days"
           }
         },
@@ -293,6 +311,16 @@
       },
       "PlantingCreate": {
         "additionalProperties": false,
+        "examples": [
+          {
+            "agronomist_name": "Іваненко Іван Іванович",
+            "area_hectares": 15.5,
+            "cultivar_id": 1,
+            "planting_date": "2026-05-10",
+            "seed_amount_kg": 250.0,
+            "status": "active"
+          }
+        ],
         "properties": {
           "agronomist_name": {
             "description": "ПІБ агронома",
@@ -436,6 +464,12 @@
       },
       "PlantingUpdate": {
         "additionalProperties": false,
+        "examples": [
+          {
+            "area_hectares": 20.0,
+            "seed_amount_kg": 310.0
+          }
+        ],
         "properties": {
           "agronomist_name": {
             "anyOf": [
@@ -448,6 +482,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлений ПІБ агронома",
             "title": "Agronomist Name"
           },
           "area_hectares": {
@@ -461,6 +496,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлена площа висадки в гектарах",
             "title": "Area Hectares"
           },
           "cultivar_id": {
@@ -473,6 +509,7 @@
                 "type": "null"
               }
             ],
+            "description": "Новий ID сорту рослини",
             "title": "Cultivar Id"
           },
           "planting_date": {
@@ -485,6 +522,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлена дата висадки",
             "title": "Planting Date"
           },
           "seed_amount_kg": {
@@ -498,6 +536,7 @@
                 "type": "null"
               }
             ],
+            "description": "Оновлена кількість насіння в кілограмах",
             "title": "Seed Amount Kg"
           },
           "status": {
@@ -510,6 +549,7 @@
                 "type": "null"
               }
             ],
+            "description": "Новий статус висадки: active, completed або cancelled",
             "title": "Status"
           }
         },
@@ -614,6 +654,12 @@
         "type": "object"
       },
       "UserCreate": {
+        "examples": [
+          {
+            "email": "agronom@example.com",
+            "password": "StrongPassword123"
+          }
+        ],
         "properties": {
           "email": {
             "description": "Електронна пошта користувача",
@@ -945,6 +991,7 @@
         "operationId": "сорти_рослин_list_cultivars",
         "parameters": [
           {
+            "description": "Фільтр за типом культури",
             "in": "query",
             "name": "crop_type",
             "required": false,
@@ -959,10 +1006,12 @@
                   "type": "null"
                 }
               ],
+              "description": "Фільтр за типом культури",
               "title": "Crop Type"
             }
           },
           {
+            "description": "Мінімальна тривалість вегетації у днях",
             "in": "query",
             "name": "min_vegetation_days",
             "required": false,
@@ -977,10 +1026,12 @@
                   "type": "null"
                 }
               ],
+              "description": "Мінімальна тривалість вегетації у днях",
               "title": "Min Vegetation Days"
             }
           },
           {
+            "description": "Максимальна тривалість вегетації у днях",
             "in": "query",
             "name": "max_vegetation_days",
             "required": false,
@@ -995,15 +1046,18 @@
                   "type": "null"
                 }
               ],
+              "description": "Максимальна тривалість вегетації у днях",
               "title": "Max Vegetation Days"
             }
           },
           {
+            "description": "Поле сортування (`name`, `-name`, `vegetation_days`, `-vegetation_days`)",
             "in": "query",
             "name": "sort",
             "required": false,
             "schema": {
               "default": "name",
+              "description": "Поле сортування (`name`, `-name`, `vegetation_days`, `-vegetation_days`)",
               "enum": [
                 "name",
                 "-name",
@@ -1015,11 +1069,13 @@
             }
           },
           {
+            "description": "Кількість записів на сторінці (1..100)",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 20,
+              "description": "Кількість записів на сторінці (1..100)",
               "maximum": 100,
               "minimum": 1,
               "title": "Limit",
@@ -1027,11 +1083,13 @@
             }
           },
           {
+            "description": "Зміщення від початку вибірки (>= 0)",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "description": "Зміщення від початку вибірки (>= 0)",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
