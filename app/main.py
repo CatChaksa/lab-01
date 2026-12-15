@@ -1,62 +1,78 @@
-import asyncio
-import time
-import hashlib
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.encoders import jsonable_encoder
+import logging
 
-WAIT = 0.2
+from app.api import cultivar, planting, auth
+from app.core.database import engine
+from app.middleware import RequestIdMiddleware
+from app.errors import AppError, problem
 
-async def watchdog():
-    while True:
-        await asyncio.sleep(1)
+from app.api import cultivar, planting, auth, cultivar_v2
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    task = asyncio.create_task(watchdog())
     yield
-    task.cancel()
+    await engine.dispose()
 
 app = FastAPI(title="Насіннєва лабораторія", lifespan=lifespan)
 
-@app.middleware("http")
-async def add_process_time_header(request: Request, call_next):
-    start_time = time.perf_counter()
-    response = await call_next(request)
-    process_time = time.perf_counter() - start_time
-    response.headers["X-Process-Time"] = str(round(process_time * 1000, 2))
-    return response
+app.add_middleware(RequestIdMiddleware)
+app.include_router(cultivar.router, prefix="/api/v1")
+app.include_router(planting.router, prefix="/api/v1")
+app.include_router(auth.router, prefix="/api/v1")
+app.include_router(cultivar_v2.router)
+
+@app.exception_handler(AppError)
+async def on_app_error(request: Request, exc: AppError):
+    return problem(
+        request,
+        exc.status,
+        title=exc.title,
+        type=f"https://seed-lab.local/errors/{exc.code}",
+        detail=exc.detail,
+        **exc.extra,
+    )
+
+@app.exception_handler(RequestValidationError)
+async def on_validation(request: Request, exc: RequestValidationError):
+    return problem(
+        request,
+        422,
+        title="Помилка валідації",
+        type="https://seed-lab.local/errors/validation-error",
+        detail="Тіло запиту не пройшло перевірку",
+        errors=jsonable_encoder(exc.errors()),
+    )
+
+@app.exception_handler(StarletteHTTPException)
+async def on_http(request: Request, exc: StarletteHTTPException):
+    return problem(
+        request,
+        exc.status_code,
+        title="Помилка запиту",
+        type=f"https://seed-lab.local/errors/http-{exc.status_code}",
+        detail=str(exc.detail),
+    )
+
+@app.exception_handler(Exception)
+async def on_crash(request: Request, exc: Exception):
+    cid = getattr(request.state, "case_id", "unknown")
+    logging.exception("Необроблений виняток cid=%s", cid)
+    return problem(
+        request,
+        500,
+        title="Внутрішня помилка",
+        type="https://seed-lab.local/errors/internal",
+        detail=f"Випадок {cid}",
+    )
 
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}
 
-@app.get("/sync")
-async def slow_sync():
-    time.sleep(WAIT)
-    return {"waited": WAIT}
-
-@app.get("/async")
-async def slow_async():
-    await asyncio.sleep(WAIT)
-    return {"waited": WAIT}
-
-ITERATIONS = 60000
-
-def _hash(text: str) -> str:
-    return hashlib.pbkdf2_hmac(
-        'sha256', 
-        text.encode('utf-8'), 
-        b'salt', 
-        ITERATIONS
-    ).hex()
-
-@app.get("/hash")
-async def make_hash(text: str, response: Response) -> dict:
-    w0, c0 = time.perf_counter(), time.process_time()
-    digest = _hash(text)
-    wall = (time.perf_counter() - w0) * 1000
-    cpu = (time.process_time() - c0) * 1000
-    
-    if wall > 0:
-        response.headers["X-CPU-Share"] = f"{cpu / wall:.2f}"
-    return {"digest": digest}
+@app.get("/boom")
+async def boom():
+    return 1 / 0
