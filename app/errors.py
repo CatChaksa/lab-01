@@ -70,3 +70,6 @@ def case_id(r: Request) -> str:
 
 def case_uri(r: Request) -> str:
     return getattr(r.state, "case_uri", r.url.path)
+
+class Gone(AppError):
+    status, code, title = 410, "gone", "Версію вимкнено"

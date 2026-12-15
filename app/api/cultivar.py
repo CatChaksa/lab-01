@@ -8,10 +8,12 @@ from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
 from app.schemas.filters import CultivarQueryParams
 from app.api.auth_deps import CurrentUser, require_roles
 from app.models.user import User
-from app.errors import NotFound, DuplicateRegistration, ValidationError
+from app.errors import NotFound, DuplicateRegistration, ValidationError, Gone
+from datetime import datetime, timezone
 
-router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"])
+router = APIRouter(prefix="/cultivars", tags=["Сорти рослин"], deprecated=True,)
 
+SUNSET = datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 
 @router.get("", response_model=list[CultivarPublic])
 async def list_cultivars(
@@ -49,6 +51,12 @@ async def get_cultivar(
     session: Annotated[AsyncSession, Depends(get_session)],
     response: Response,
 ) -> CultivarPublic:
+    if datetime.now(timezone.utc) > SUNSET:
+        raise Gone(
+            detail="Версію v1 вимкнено",
+            successor="/api/v2/cultivars",
+        )
+
     response.headers["Deprecation"] = "true"
     response.headers["Sunset"] = "Wed, 31 Dec 2026 23:59:59 GMT"
     repo = CultivarRepository(session)

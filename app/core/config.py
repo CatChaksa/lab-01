@@ -14,5 +14,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    errors_base_uri: str = "https://seed-lab.local/errors"
+
 
 settings = Settings()
