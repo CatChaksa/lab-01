@@ -859,6 +859,7 @@
     "/api/v1/cultivars": {
       "get": {
         "deprecated": true,
+        "description": "Повертає список сортів рослин (маршрут v1 позначено як `deprecated`; за замовчуванням сортується за `name`). Підтримує фільтрацію за `crop_type`, межами `min_vegetation_days` / `max_vegetation_days` та пагінацію через `limit` і `offset`.",
         "operationId": "сорти_рослин_list_cultivars",
         "parameters": [
           {
@@ -970,15 +971,25 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
           }
         },
         "security": [
@@ -986,13 +997,14 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "List Cultivars",
+        "summary": "Список сортів із фільтрацією та сортуванням",
         "tags": [
           "Сорти рослин"
         ]
       },
       "post": {
         "deprecated": true,
+        "description": "Додає новий сорт до каталогу та повертає заголовок `Location` із адресою створеного ресурсу. Якщо `registration_number` уже зайнятий — повертає `409`.",
         "operationId": "сорти_рослин_create_cultivar",
         "requestBody": {
           "content": {
@@ -1015,15 +1027,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Конфлікт: сорт із таким `registration_number` уже існує."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1031,7 +1063,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Create Cultivar",
+        "summary": "Створити сорт рослини",
         "tags": [
           "Сорти рослин"
         ]
@@ -1040,6 +1072,7 @@
     "/api/v1/cultivars/{cultivar_id}": {
       "delete": {
         "deprecated": true,
+        "description": "Видаляє сорт за `cultivar_id` і повертає `204 No Content`. Доступно лише користувачам із роллю `admin` (`403` для інших ролей).",
         "operationId": "сорти_рослин_delete_cultivar",
         "parameters": [
           {
@@ -1056,15 +1089,35 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Недостатньо прав (потрібна роль `admin`)."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1072,13 +1125,14 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Delete Cultivar",
+        "summary": "Видалити сорт",
         "tags": [
           "Сорти рослин"
         ]
       },
       "get": {
         "deprecated": true,
+        "description": "Повертає картку сорту за `cultivar_id` разом із заголовками `Deprecation` і `Sunset`. Після настання `SUNSET` повертає `410 Gone` із посиланням на `/api/v2/cultivars`.",
         "operationId": "сорти_рослин_get_cultivar",
         "parameters": [
           {
@@ -1102,15 +1156,45 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сорт із вказаним ID не знайдено."
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Версію v1 вимкнено після дати sunset (`2026-12-31T23:59:59Z`)."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1118,13 +1202,14 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Get Cultivar",
+        "summary": "Отримати сорт за ID",
         "tags": [
           "Сорти рослин"
         ]
       },
       "patch": {
         "deprecated": true,
+        "description": "Частково оновлює поля сорту за `cultivar_id`. Порожнє тіло запиту відхиляється з `422`, а відсутній запис — з `404`.",
         "operationId": "сорти_рослин_update_cultivar",
         "parameters": [
           {
@@ -1158,15 +1243,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сорт із вказаним ID не знайдено."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації параметрів або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1174,7 +1279,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Update Cultivar",
+        "summary": "Оновити дані сорту",
         "tags": [
           "Сорти рослин"
         ]
