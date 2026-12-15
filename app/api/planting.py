@@ -56,7 +56,7 @@ ERROR_RESPONSES: dict[int | str, dict] = {
     summary="Список висадок користувача",
     description=(
         "Повертає сторінку висадок поточного авторизованого користувача з пагінацією "
-        "`limit` та `offset`. Чужі записи не повертаються."
+        "`limit` та `offset`. Чужі записи не повертаються. Адміністратор бачить усі висадки."
     ),
     responses={
         401: ERROR_RESPONSES[401],
@@ -69,8 +69,9 @@ async def list_plantings(
     limit: LimitQuery = 20,
     offset: OffsetQuery = 0,
 ) -> list[PlantingPublic]:
+    is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
-    items = await repo.get_all(current_user.id, limit, offset)
+    items = await repo.get_all(current_user.id, limit, offset, is_admin=is_admin)
     return [PlantingPublic.model_validate(i) for i in items]
 
 
@@ -80,7 +81,7 @@ async def list_plantings(
     summary="Отримати висадку за ID",
     description=(
         "Повертає картку висадки за ідентифікатором, якщо вона належить поточному користувачу. "
-        "Для неіснуючих та чужих висадок повертає `404`."
+        "Для неіснуючих та чужих висадок повертає `404` (адмін бачить усі)."
     ),
     responses={
         401: ERROR_RESPONSES[401],
@@ -93,8 +94,9 @@ async def get_planting(
     current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> PlantingPublic:
+    is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
-    planting = await repo.get_by_id(planting_id, current_user.id)
+    planting = await repo.get_by_id(planting_id, current_user.id, is_admin=is_admin)
     if not planting:
         raise NotFound(detail="Висадку не знайдено")
     return PlantingPublic.model_validate(planting)
@@ -131,7 +133,7 @@ async def create_planting(
     description=(
         "Частково оновлює поля висадки поточного користувача. "
         "Зміна заборонена для висадок у статусах `completed` та `cancelled` (`409`). "
-        "Порожнє тіло запиту відхиляється (`422`)."
+        "Порожнє тіло запиту відхиляється (`422`). Адмін може оновлювати будь-яку висадку."
     ),
     responses=ERROR_RESPONSES,
 )
@@ -141,9 +143,10 @@ async def update_planting(
     current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> PlantingPublic:
+    is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
 
-    existing = await repo.get_by_id(planting_id, current_user.id)
+    existing = await repo.get_by_id(planting_id, current_user.id, is_admin=is_admin)
     if not existing:
         raise NotFound(detail="Висадку не знайдено")
     if existing.status in ("completed", "cancelled"):
@@ -153,7 +156,7 @@ async def update_planting(
     if not fields:
         raise ValidationError(detail="Порожнє тіло запиту")
 
-    updated = await repo.update(planting_id, current_user.id, fields)
+    updated = await repo.update(planting_id, current_user.id, fields, is_admin=is_admin)
     return PlantingPublic.model_validate(updated)
 
 
@@ -163,7 +166,8 @@ async def update_planting(
     summary="Видалити висадку",
     description=(
         "Видаляє висадку поточного користувача за ID і повертає `204 No Content`. "
-        "Якщо запис не знайдено або належить іншому користувачу — повертає `404`."
+        "Якщо запис не знайдено або належить іншому користувачу — повертає `404`. "
+        "Адмін може видаляти будь-яку висадку."
     ),
     responses={
         401: ERROR_RESPONSES[401],
@@ -176,8 +180,9 @@ async def delete_planting(
     current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> None:
+    is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
-    deleted = await repo.delete(planting_id, current_user.id)
+    deleted = await repo.delete(planting_id, current_user.id, is_admin=is_admin)
     if not deleted:
         raise NotFound(detail="Висадку не знайдено")
     return None
