@@ -1,0 +1,1467 @@
+{
+  "components": {
+    "schemas": {
+      "Body_login_api_v1_auth_token_post": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          },
+          "grant_type": {
+            "anyOf": [
+              {
+                "pattern": "^password$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "password": {
+            "format": "password",
+            "title": "Password",
+            "type": "string"
+          },
+          "scope": {
+            "default": "",
+            "title": "Scope",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_login_api_v1_auth_token_post",
+        "type": "object"
+      },
+      "CultivarCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "crop_type": {
+            "description": "Культура (пшениця, кукурудза, соняшник тощо)",
+            "examples": [
+              "Пшениця"
+            ],
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "name": {
+            "description": "Назва сорту рослини",
+            "examples": [
+              "Пшениця озима Миронівська"
+            ],
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Реєстраційний номер сорту (6-10 цифр)",
+            "examples": [
+              "12345678"
+            ],
+            "pattern": "^[A-Z0-9]{6,10}$",
+            "title": "Registration Number",
+            "type": "string"
+          },
+          "vegetation_days": {
+            "description": "Вегетаційний період у днях",
+            "examples": [
+              280
+            ],
+            "maximum": 365.0,
+            "minimum": 30.0,
+            "title": "Vegetation Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "crop_type",
+          "vegetation_days",
+          "registration_number"
+        ],
+        "title": "CultivarCreate",
+        "type": "object"
+      },
+      "CultivarPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "crop_type": {
+            "description": "Культура (пшениця, кукурудза, соняшник тощо)",
+            "examples": [
+              "Пшениця"
+            ],
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Назва сорту рослини",
+            "examples": [
+              "Пшениця озима Миронівська"
+            ],
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Реєстраційний номер сорту (6-10 цифр)",
+            "examples": [
+              "12345678"
+            ],
+            "pattern": "^[A-Z0-9]{6,10}$",
+            "title": "Registration Number",
+            "type": "string"
+          },
+          "vegetation_days": {
+            "description": "Вегетаційний період у днях",
+            "examples": [
+              280
+            ],
+            "maximum": 365.0,
+            "minimum": 30.0,
+            "title": "Vegetation Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "crop_type",
+          "vegetation_days",
+          "registration_number",
+          "id"
+        ],
+        "title": "CultivarPublic",
+        "type": "object"
+      },
+      "CultivarUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "crop_type": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Type"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{6,10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
+          },
+          "vegetation_days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 30.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vegetation Days"
+          }
+        },
+        "title": "CultivarUpdate",
+        "type": "object"
+      },
+      "CultivarV2": {
+        "properties": {
+          "crop_type": {
+            "title": "Crop Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "registration_number": {
+            "title": "Registration Number",
+            "type": "string"
+          },
+          "vegetation_days": {
+            "additionalProperties": true,
+            "title": "Vegetation Days",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "crop_type",
+          "vegetation_days",
+          "registration_number"
+        ],
+        "title": "CultivarV2",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "PlantingCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "agronomist_name": {
+            "description": "ПІБ агронома",
+            "examples": [
+              "Іваненко Іван Іванович"
+            ],
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Agronomist Name",
+            "type": "string"
+          },
+          "area_hectares": {
+            "description": "Площа висадки в гектарах",
+            "examples": [
+              15.5
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Area Hectares",
+            "type": "number"
+          },
+          "cultivar_id": {
+            "description": "ID сорту рослини",
+            "exclusiveMinimum": 0.0,
+            "title": "Cultivar Id",
+            "type": "integer"
+          },
+          "planting_date": {
+            "description": "Дата висадки",
+            "format": "date",
+            "title": "Planting Date",
+            "type": "string"
+          },
+          "seed_amount_kg": {
+            "description": "Кількість насіння в кілограмах",
+            "examples": [
+              250.0
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 50000.0,
+            "title": "Seed Amount Kg",
+            "type": "number"
+          },
+          "status": {
+            "default": "active",
+            "description": "Статус висадки: active, completed або cancelled",
+            "pattern": "^(active|completed|cancelled)$",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cultivar_id",
+          "agronomist_name",
+          "planting_date",
+          "area_hectares",
+          "seed_amount_kg"
+        ],
+        "title": "PlantingCreate",
+        "type": "object"
+      },
+      "PlantingPublic": {
+        "additionalProperties": false,
+        "properties": {
+          "agronomist_name": {
+            "description": "ПІБ агронома",
+            "examples": [
+              "Іваненко Іван Іванович"
+            ],
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Agronomist Name",
+            "type": "string"
+          },
+          "area_hectares": {
+            "description": "Площа висадки в гектарах",
+            "examples": [
+              15.5
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Area Hectares",
+            "type": "number"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "cultivar_id": {
+            "description": "ID сорту рослини",
+            "exclusiveMinimum": 0.0,
+            "title": "Cultivar Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "planting_date": {
+            "description": "Дата висадки",
+            "format": "date",
+            "title": "Planting Date",
+            "type": "string"
+          },
+          "seed_amount_kg": {
+            "description": "Кількість насіння в кілограмах",
+            "examples": [
+              250.0
+            ],
+            "exclusiveMinimum": 0.0,
+            "maximum": 50000.0,
+            "title": "Seed Amount Kg",
+            "type": "number"
+          },
+          "status": {
+            "default": "active",
+            "description": "Статус висадки: active, completed або cancelled",
+            "pattern": "^(active|completed|cancelled)$",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cultivar_id",
+          "agronomist_name",
+          "planting_date",
+          "area_hectares",
+          "seed_amount_kg",
+          "id"
+        ],
+        "title": "PlantingPublic",
+        "type": "object"
+      },
+      "PlantingUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "agronomist_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agronomist Name"
+          },
+          "area_hectares": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Hectares"
+          },
+          "cultivar_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cultivar Id"
+          },
+          "planting_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planting Date"
+          },
+          "seed_amount_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 50000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Amount Kg"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "pattern": "^(active|completed|cancelled)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "PlantingUpdate",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "UserCreate": {
+        "properties": {
+          "email": {
+            "description": "Електронна пошта користувача",
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "description": "Пароль (мінімум 8 символів)",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "UserCreate",
+        "type": "object"
+      },
+      "UserPublic": {
+        "properties": {
+          "email": {
+            "description": "Електронна пошта користувача",
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "id",
+          "role",
+          "is_active"
+        ],
+        "title": "UserPublic",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/v1/auth/token"
+          }
+        },
+        "type": "oauth2"
+      }
+    }
+  },
+  "info": {
+    "title": "Насіннєва лабораторія",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "Автентифікація"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "read_users_me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Read Users Me",
+        "tags": [
+          "Автентифікація"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refresh_tokens_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Tokens",
+        "tags": [
+          "Автентифікація"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "Автентифікація"
+        ]
+      }
+    },
+    "/api/v1/auth/token": {
+      "post": {
+        "operationId": "login_api_v1_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_api_v1_auth_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "Автентифікація"
+        ]
+      }
+    },
+    "/api/v1/cultivars": {
+      "get": {
+        "deprecated": true,
+        "operationId": "list_cultivars_api_v1_cultivars_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "crop_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Crop Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_vegetation_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 30,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Vegetation Days"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_vegetation_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 30,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Vegetation Days"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "name",
+              "enum": [
+                "name",
+                "-name",
+                "vegetation_days",
+                "-vegetation_days"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CultivarPublic"
+                  },
+                  "title": "Response List Cultivars Api V1 Cultivars Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Cultivars",
+        "tags": [
+          "Сорти рослин"
+        ]
+      },
+      "post": {
+        "deprecated": true,
+        "operationId": "create_cultivar_api_v1_cultivars_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CultivarCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Cultivar",
+        "tags": [
+          "Сорти рослин"
+        ]
+      }
+    },
+    "/api/v1/cultivars/{cultivar_id}": {
+      "delete": {
+        "deprecated": true,
+        "operationId": "delete_cultivar_api_v1_cultivars__cultivar_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Cultivar",
+        "tags": [
+          "Сорти рослин"
+        ]
+      },
+      "get": {
+        "deprecated": true,
+        "operationId": "get_cultivar_api_v1_cultivars__cultivar_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Cultivar",
+        "tags": [
+          "Сорти рослин"
+        ]
+      },
+      "patch": {
+        "deprecated": true,
+        "operationId": "update_cultivar_api_v1_cultivars__cultivar_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CultivarUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Cultivar",
+        "tags": [
+          "Сорти рослин"
+        ]
+      }
+    },
+    "/api/v1/plantings": {
+      "get": {
+        "operationId": "list_plantings_api_v1_plantings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlantingPublic"
+                  },
+                  "title": "Response List Plantings Api V1 Plantings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Plantings",
+        "tags": [
+          "Висадки партій"
+        ]
+      },
+      "post": {
+        "operationId": "create_planting_api_v1_plantings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantingPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Planting",
+        "tags": [
+          "Висадки партій"
+        ]
+      }
+    },
+    "/api/v1/plantings/{planting_id}": {
+      "delete": {
+        "operationId": "delete_planting_api_v1_plantings__planting_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planting_id",
+            "required": true,
+            "schema": {
+              "title": "Planting Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Planting",
+        "tags": [
+          "Висадки партій"
+        ]
+      },
+      "get": {
+        "operationId": "get_planting_api_v1_plantings__planting_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planting_id",
+            "required": true,
+            "schema": {
+              "title": "Planting Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantingPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Planting",
+        "tags": [
+          "Висадки партій"
+        ]
+      },
+      "patch": {
+        "operationId": "update_planting_api_v1_plantings__planting_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planting_id",
+            "required": true,
+            "schema": {
+              "title": "Planting Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantingPublic"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Planting",
+        "tags": [
+          "Висадки партій"
+        ]
+      }
+    },
+    "/api/v2/cultivars/{cultivar_id}": {
+      "get": {
+        "operationId": "get_cultivar_v2_api_v2_cultivars__cultivar_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cultivar_id",
+            "required": true,
+            "schema": {
+              "title": "Cultivar Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CultivarV2"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Cultivar V2",
+        "tags": [
+          "v2"
+        ]
+      }
+    },
+    "/boom": {
+      "get": {
+        "operationId": "boom_boom_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Boom"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check"
+      }
+    }
+  }
+}
