@@ -5,7 +5,18 @@ from pydantic import BaseModel, ConfigDict
 
 
 class Problem(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(
+        extra="allow",
+        json_schema_extra={
+            "example": {
+                "type": "https://seed-lab.local/errors/not-found",
+                "title": "Ресурс не знайдено",
+                "status": 404,
+                "detail": "Висадку не знайдено",
+                "instance": "/api/v1/plantings/999",
+            }
+        },
+    )
 
     type: str = "about:blank"
     title: str

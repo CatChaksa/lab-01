@@ -510,6 +510,47 @@
         "title": "PlantingUpdate",
         "type": "object"
       },
+      "Problem": {
+        "additionalProperties": true,
+        "example": {
+          "detail": "Висадку не знайдено",
+          "instance": "/api/v1/plantings/999",
+          "status": 404,
+          "title": "Ресурс не знайдено",
+          "type": "https://seed-lab.local/errors/not-found"
+        },
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "instance": {
+            "default": "",
+            "title": "Instance",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
       "RefreshRequest": {
         "properties": {
           "refresh_token": {
@@ -1141,24 +1182,32 @@
     },
     "/api/v1/plantings": {
       "get": {
+        "description": "Повертає сторінку висадок поточного авторизованого користувача з пагінацією `limit` та `offset`. Чужі записи не повертаються.",
         "operationId": "висадки_партій_list_plantings",
         "parameters": [
           {
+            "description": "Кількість записів на сторінці (від 1 до 100, за замовчуванням 20).",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 20,
+              "description": "Кількість записів на сторінці (від 1 до 100, за замовчуванням 20).",
+              "maximum": 100,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
           },
           {
+            "description": "Зміщення від початку списку (не менше 0, за замовчуванням 0).",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "description": "Зміщення від початку списку (не менше 0, за замовчуванням 0).",
+              "minimum": 0,
               "title": "Offset",
               "type": "integer"
             }
@@ -1179,15 +1228,25 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1195,12 +1254,13 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "List Plantings",
+        "summary": "Список висадок користувача",
         "tags": [
           "Висадки партій"
         ]
       },
       "post": {
+        "description": "Створює нову висадку для поточного користувача. За замовчуванням висадка отримує статус `active`.",
         "operationId": "висадки_партій_create_planting",
         "requestBody": {
           "content": {
@@ -1223,15 +1283,25 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1239,7 +1309,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Create Planting",
+        "summary": "Створити висадку",
         "tags": [
           "Висадки партій"
         ]
@@ -1247,6 +1317,7 @@
     },
     "/api/v1/plantings/{planting_id}": {
       "delete": {
+        "description": "Видаляє висадку поточного користувача за ID і повертає `204 No Content`. Якщо запис не знайдено або належить іншому користувачу — повертає `404`.",
         "operationId": "висадки_партій_delete_planting",
         "parameters": [
           {
@@ -1263,15 +1334,35 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Висадку не знайдено або вона належить іншому користувачу."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1279,12 +1370,13 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Delete Planting",
+        "summary": "Видалити висадку",
         "tags": [
           "Висадки партій"
         ]
       },
       "get": {
+        "description": "Повертає картку висадки за ідентифікатором, якщо вона належить поточному користувачу. Для неіснуючих та чужих висадок повертає `404`.",
         "operationId": "висадки_партій_get_planting",
         "parameters": [
           {
@@ -1308,15 +1400,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Висадку не знайдено або вона належить іншому користувачу."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1324,12 +1436,13 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Get Planting",
+        "summary": "Отримати висадку за ID",
         "tags": [
           "Висадки партій"
         ]
       },
       "patch": {
+        "description": "Частково оновлює поля висадки поточного користувача. Зміна заборонена для висадок у статусах `completed` та `cancelled` (`409`). Порожнє тіло запиту відхиляється (`422`).",
         "operationId": "висадки_партій_update_planting",
         "parameters": [
           {
@@ -1363,15 +1476,45 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Невалідний або відсутній Bearer-токен."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Висадку не знайдено або вона належить іншому користувачу."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Конфлікт стану: висадку вже завершено або скасовано."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Помилка валідації вхідних даних або порожнє тіло запиту."
           }
         },
         "security": [
@@ -1379,7 +1522,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Update Planting",
+        "summary": "Оновити висадку",
         "tags": [
           "Висадки партій"
         ]

@@ -1,13 +1,14 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, status
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps_db import get_session
 from app.api.auth_deps import CurrentUser, get_current_user
+from app.api.deps_db import get_session
+from app.api.openapi_ids import make_operation_id
+from app.errors import NotFound, PlantingClosed, Problem, ValidationError
 from app.repositories.planting import PlantingRepository
 from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
-from app.errors import NotFound, PlantingClosed, ValidationError
-from app.api.openapi_ids import make_operation_id
 
 router = APIRouter(
     prefix="/plantings",
@@ -16,20 +17,77 @@ router = APIRouter(
     generate_unique_id_function=make_operation_id,
 )
 
+LimitQuery = Annotated[
+    int,
+    Query(
+        ge=1,
+        le=100,
+        description="Кількість записів на сторінці (від 1 до 100, за замовчуванням 20).",
+    ),
+]
+OffsetQuery = Annotated[
+    int,
+    Query(
+        ge=0,
+        description="Зміщення від початку списку (не менше 0, за замовчуванням 0).",
+    ),
+]
 
-@router.get("", response_model=list[PlantingPublic])
+ERROR_RESPONSES: dict[int | str, dict] = {
+    401: {"model": Problem, "description": "Невалідний або відсутній Bearer-токен."},
+    404: {
+        "model": Problem,
+        "description": "Висадку не знайдено або вона належить іншому користувачу.",
+    },
+    409: {
+        "model": Problem,
+        "description": "Конфлікт стану: висадку вже завершено або скасовано.",
+    },
+    422: {
+        "model": Problem,
+        "description": "Помилка валідації вхідних даних або порожнє тіло запиту.",
+    },
+}
+
+
+@router.get(
+    "",
+    response_model=list[PlantingPublic],
+    summary="Список висадок користувача",
+    description=(
+        "Повертає сторінку висадок поточного авторизованого користувача з пагінацією "
+        "`limit` та `offset`. Чужі записи не повертаються."
+    ),
+    responses={
+        401: ERROR_RESPONSES[401],
+        422: ERROR_RESPONSES[422],
+    },
+)
 async def list_plantings(
     session: Annotated[AsyncSession, Depends(get_session)],
     current_user: CurrentUser,
-    limit: int = 20,
-    offset: int = 0,
+    limit: LimitQuery = 20,
+    offset: OffsetQuery = 0,
 ) -> list[PlantingPublic]:
     repo = PlantingRepository(session)
     items = await repo.get_all(current_user.id, limit, offset)
     return [PlantingPublic.model_validate(i) for i in items]
 
 
-@router.get("/{planting_id}", response_model=PlantingPublic)
+@router.get(
+    "/{planting_id}",
+    response_model=PlantingPublic,
+    summary="Отримати висадку за ID",
+    description=(
+        "Повертає картку висадки за ідентифікатором, якщо вона належить поточному користувачу. "
+        "Для неіснуючих та чужих висадок повертає `404`."
+    ),
+    responses={
+        401: ERROR_RESPONSES[401],
+        404: ERROR_RESPONSES[404],
+        422: ERROR_RESPONSES[422],
+    },
+)
 async def get_planting(
     planting_id: int,
     current_user: CurrentUser,
@@ -42,7 +100,20 @@ async def get_planting(
     return PlantingPublic.model_validate(planting)
 
 
-@router.post("", response_model=PlantingPublic, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=PlantingPublic,
+    status_code=status.HTTP_201_CREATED,
+    summary="Створити висадку",
+    description=(
+        "Створює нову висадку для поточного користувача. "
+        "За замовчуванням висадка отримує статус `active`."
+    ),
+    responses={
+        401: ERROR_RESPONSES[401],
+        422: ERROR_RESPONSES[422],
+    },
+)
 async def create_planting(
     data: PlantingCreate,
     current_user: CurrentUser,
@@ -53,7 +124,17 @@ async def create_planting(
     return PlantingPublic.model_validate(new_planting)
 
 
-@router.patch("/{planting_id}", response_model=PlantingPublic)
+@router.patch(
+    "/{planting_id}",
+    response_model=PlantingPublic,
+    summary="Оновити висадку",
+    description=(
+        "Частково оновлює поля висадки поточного користувача. "
+        "Зміна заборонена для висадок у статусах `completed` та `cancelled` (`409`). "
+        "Порожнє тіло запиту відхиляється (`422`)."
+    ),
+    responses=ERROR_RESPONSES,
+)
 async def update_planting(
     planting_id: int,
     data: PlantingUpdate,
@@ -76,7 +157,20 @@ async def update_planting(
     return PlantingPublic.model_validate(updated)
 
 
-@router.delete("/{planting_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{planting_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Видалити висадку",
+    description=(
+        "Видаляє висадку поточного користувача за ID і повертає `204 No Content`. "
+        "Якщо запис не знайдено або належить іншому користувачу — повертає `404`."
+    ),
+    responses={
+        401: ERROR_RESPONSES[401],
+        404: ERROR_RESPONSES[404],
+        422: ERROR_RESPONSES[422],
+    },
+)
 async def delete_planting(
     planting_id: int,
     current_user: CurrentUser,
