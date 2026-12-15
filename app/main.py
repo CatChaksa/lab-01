@@ -67,7 +67,7 @@ app.include_router(cultivar_v2.router)
 
 @app.exception_handler(AppError)
 async def on_app_error(request: Request, exc: AppError):
-    return problem(
+    response = problem(
         request,
         exc.status,
         title=exc.title,
@@ -75,6 +75,9 @@ async def on_app_error(request: Request, exc: AppError):
         detail=exc.detail,
         **exc.extra,
     )
+    if hasattr(exc, "retry_after"):
+        response.headers["Retry-After"] = str(exc.retry_after)
+    return response
 
 
 @app.exception_handler(RequestValidationError)

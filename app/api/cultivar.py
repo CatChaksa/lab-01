@@ -1,3 +1,4 @@
+import httpx
 from datetime import datetime, timezone
 from typing import Annotated
 
@@ -7,11 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth_deps import CurrentUser, require_roles
 from app.api.deps_db import get_session
 from app.api.openapi_ids import make_operation_id
-from app.errors import DuplicateRegistration, Gone, NotFound, Problem, ValidationError
+from app.errors import DuplicateRegistration, Gone, NotFound, Problem, ValidationError, DependencyUnavailable
 from app.models.user import User
 from app.repositories.cultivar import CultivarRepository
 from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
 from app.schemas.filters import CultivarQueryParams
+from app.services.external_check import ExternalCheck, get_external_check
 
 router = APIRouter(
     prefix="/cultivars",
@@ -171,8 +173,22 @@ async def create_cultivar(
     response: Response,
     current_user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
+    ext: Annotated[ExternalCheck, Depends(get_external_check)] = None,
 ) -> CultivarPublic:
     repo = CultivarRepository(session)
+
+    if ext is not None:
+        try:
+            valid = await ext.check_code(data.registration_number)
+        except httpx.ReadTimeout:
+            raise DependencyUnavailable(
+                detail="Зовнішній сервіс перевірки кодів недоступний",
+                retry_after=30,
+            )
+        if not valid:
+            raise ValidationError(
+                detail="Реєстраційний номер не пройшов зовнішню перевірку"
+            )
 
     existing = await repo.get_all(limit=1000, offset=0)
     if any(c.registration_number == data.registration_number for c in existing):

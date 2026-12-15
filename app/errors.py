@@ -76,6 +76,10 @@ class Forbidden(AppError):
 class DependencyUnavailable(AppError):
     status, code, title = 503, "dependency-unavailable", "Сервіс недоступний"
 
+    def __init__(self, detail: str = "", retry_after: int = 30, **extra):
+        super().__init__(detail, retry_after=retry_after, **extra)
+        self.retry_after = retry_after
+
 def case_id(r: Request) -> str:
     return getattr(r.state, "case_id", "unknown")
 
