@@ -37,7 +37,7 @@ SERVERS = [
     {"url": "/", "description": "Поточний сервер"},
     {"url": "https://staging.seed-lab.local", "description": "Staging"},
     {"url": "http://127.0.0.1:8000", "description": "Локальний сервер"},
-],
+]
 
 OPENAPI_TAGS = [
     {
