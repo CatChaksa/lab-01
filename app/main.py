@@ -6,6 +6,9 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from app.core.logging import configure_logging, logger
+
+configure_logging()
 
 from app.api import auth, cultivar, cultivar_v2, planting
 from app.core.database import engine
@@ -54,7 +57,6 @@ async def lifespan(app: FastAPI):
     finally:
         await task_queue.stop_worker()
         await engine.dispose()
-
 
 app = FastAPI(
     title="Насіннєва лабораторія",

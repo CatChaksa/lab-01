@@ -16,6 +16,7 @@ dependencies = [
     "faker>=40.69.0",
     "fastapi>=0.167.0",
     "httpx>=0.29.0",
+    "prometheus-client>=0.27.0",
     "psycopg2-binary>=2.9.13",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
@@ -24,6 +25,7 @@ dependencies = [
     "python-multipart>=0.0.34",
     "redis>=8.2.1",
     "sqlalchemy[asyncio]>=2.1.10",
+    "structlog>=26.1.0",
     "uvicorn[standard]>=0.56.0",
 ]
 
