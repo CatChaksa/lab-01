@@ -44,10 +44,11 @@ OffsetQuery = Annotated[
     ),
 ]
 CursorQuery = Annotated[
-    int | None,
+    str | None,
     Query(
-        ge=1,
-        description="Курсор (ID останнього отриманого запису з попередньої сторінки).",
+        min_length=1,
+        max_length=256,
+        description="Base64-курсор за складеним ключем (planting_date, id) після попередньої сторінки.",
     ),
 ]
 
@@ -150,8 +151,8 @@ async def get_planting_job_status(
     response_model=PlantingCursorPage,
     summary="Список висадок користувача (cursor-based пагінація)",
     description=(
-        "Повертає сторінку висадок за ключем `id > after_id` разом із `next_cursor` та `has_more`. "
-        "Стабільно працює при додаванні/видаленні записів і не деградує на великому зміщенні."
+        "Повертає сторінку висадок за складеним ключем `(planting_date, id)` у base64-курсорі "
+        "разом із `next_cursor` та `has_more`."
     ),
     responses={
         401: ERROR_RESPONSES[401],
@@ -163,7 +164,7 @@ async def list_plantings_cursor(
     session: Annotated[AsyncSession, Depends(get_session)],
     current_user: CurrentUser,
     limit: LimitQuery = 20,
-    after_id: CursorQuery = None,
+    after_cursor: CursorQuery = None,
 ) -> PlantingCursorPage:
     is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
@@ -172,7 +173,7 @@ async def list_plantings_cursor(
     raw_items, next_cursor, has_more = await repo.get_cursor_page(
         current_user.id,
         limit=limit,
-        after_id=after_id,
+        after_cursor=after_cursor,
         is_admin=is_admin,
     )
     raw_list = list(raw_items)
