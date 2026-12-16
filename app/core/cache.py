@@ -1,10 +1,12 @@
+from random import uniform
 from time import monotonic
 from typing import Any
 
 
 class TTLCache:
-    def __init__(self, default_ttl: float = 30.0) -> None:
+    def __init__(self, default_ttl: float = 30.0, jitter_max: float = 5.0) -> None:
         self._default_ttl = default_ttl
+        self._jitter_max = max(0.0, jitter_max)
         self._store: dict[str, tuple[float, Any]] = {}
 
     def get(self, key: str) -> tuple[bool, Any]:
@@ -18,7 +20,9 @@ class TTLCache:
         return True, value
 
     def set(self, key: str, value: Any, ttl: float | None = None) -> None:
-        actual_ttl = self._default_ttl if ttl is None else ttl
+        base_ttl = self._default_ttl if ttl is None else ttl
+        jitter = uniform(0.0, self._jitter_max) if self._jitter_max > 0 else 0.0
+        actual_ttl = max(0.1, base_ttl + jitter)
         self._store[key] = (monotonic() + actual_ttl, value)
 
     def invalidate_prefix(self, prefix: str) -> None:
@@ -30,4 +34,9 @@ class TTLCache:
         self._store.clear()
 
 
-cultivars_cache = TTLCache(default_ttl=30.0)
+def cultivars_list_key(**params: Any) -> str:
+    ordered = "&".join(f"{k}={params[k]}" for k in sorted(params))
+    return f"cultivars:v1:list:{ordered}"
+
+
+cultivars_cache = TTLCache(default_ttl=30.0, jitter_max=5.0)
