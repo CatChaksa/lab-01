@@ -3,7 +3,7 @@ from app.core.config import settings
 from app.core.profiling import install_sql_counter
 
 engine = create_async_engine(
-    settings.database_url,
+    settings.database_url.get_secret_value(),
     echo=True,
     pool_size=10,
     max_overflow=5,
