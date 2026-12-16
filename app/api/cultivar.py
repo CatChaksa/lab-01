@@ -1,14 +1,22 @@
-import httpx
 from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, Path, Query, Response, status
+import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth_deps import CurrentUser, require_roles
 from app.api.deps_db import get_session
 from app.api.openapi_ids import make_operation_id
-from app.errors import DuplicateRegistration, Gone, NotFound, Problem, ValidationError, DependencyUnavailable
+from app.core.cache import cultivars_cache
+from app.errors import (
+    DependencyUnavailable,
+    DuplicateRegistration,
+    Gone,
+    NotFound,
+    Problem,
+    ValidationError,
+)
 from app.models.user import User
 from app.repositories.cultivar import CultivarRepository
 from app.schemas.cultivar import CultivarCreate, CultivarPublic, CultivarUpdate
@@ -62,8 +70,20 @@ async def list_cultivars(
     current_user: CurrentUser,
     filters: Annotated[CultivarQueryParams, Query()],
 ) -> list[CultivarPublic]:
-    repo = CultivarRepository(session)
+    cache_key = (
+        f"cultivars:list:"
+        f"crop={filters.crop_type}:"
+        f"min_veg={filters.min_vegetation_days}:"
+        f"max_veg={filters.max_vegetation_days}:"
+        f"sort={filters.sort}:"
+        f"limit={filters.limit}:"
+        f"offset={filters.offset}"
+    )
+    hit, cached_items = cultivars_cache.get(cache_key)
+    if hit:
+        return cached_items
 
+    repo = CultivarRepository(session)
     items = await repo.get_all(limit=1000, offset=0)
 
     if filters.crop_type:
@@ -81,7 +101,9 @@ async def list_cultivars(
     end = start + filters.limit
     items = items[start:end]
 
-    return [CultivarPublic.model_validate(i) for i in items]
+    result = [CultivarPublic.model_validate(i) for i in items]
+    cultivars_cache.set(cache_key, result, ttl=30.0)
+    return result
 
 
 @router.get(
@@ -195,8 +217,10 @@ async def create_cultivar(
         raise DuplicateRegistration(detail="Сорт із таким реєстраційним номером вже існує")
 
     new_cultivar = await repo.create(data.model_dump())
+    cultivars_cache.invalidate_prefix("cultivars:")
     response.headers["Location"] = f"/api/v1/cultivars/{new_cultivar.id}"
     return CultivarPublic.model_validate(new_cultivar)
+
 
 @router.patch(
     "/{cultivar_id}",
@@ -228,6 +252,7 @@ async def update_cultivar(
     if not updated:
         raise NotFound(detail="Сорт не знайдено")
 
+    cultivars_cache.invalidate_prefix("cultivars:")
     return CultivarPublic.model_validate(updated)
 
 
@@ -252,4 +277,5 @@ async def delete_cultivar(
 ) -> None:
     repo = CultivarRepository(session)
     await repo.delete(cultivar_id)
+    cultivars_cache.invalidate_prefix("cultivars:")
     return None
