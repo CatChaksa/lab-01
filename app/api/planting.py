@@ -1,6 +1,8 @@
+import logging
+from time import perf_counter
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth_deps import CurrentUser, get_current_user
@@ -16,6 +18,8 @@ from app.schemas.planting import (
     PlantingPublic,
     PlantingUpdate,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/plantings",
@@ -78,6 +82,7 @@ ERROR_RESPONSES: dict[int | str, dict] = {
     },
 )
 async def list_plantings(
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_session)],
     current_user: CurrentUser,
     limit: LimitQuery = 20,
@@ -85,8 +90,17 @@ async def list_plantings(
 ) -> list[PlantingPublic]:
     is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
-    items = await repo.get_all(current_user.id, limit, offset, is_admin=is_admin)
-    return [PlantingPublic.model_validate(i) for i in items]
+
+    t_db0 = perf_counter()
+    raw_items = list(await repo.get_all(current_user.id, limit, offset, is_admin=is_admin))
+    db_ms = (perf_counter() - t_db0) * 1000
+
+    t_ser0 = perf_counter()
+    items = [PlantingPublic.model_validate(i) for i in raw_items]
+    ser_ms = (perf_counter() - t_ser0) * 1000
+
+    logger.info("profile path=%s db=%.1f ser=%.1f n=%d", request.url.path, db_ms, ser_ms, len(items))
+    return items
 
 @router.post(
     "/export-job",
@@ -145,6 +159,7 @@ async def get_planting_job_status(
     },
 )
 async def list_plantings_cursor(
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_session)],
     current_user: CurrentUser,
     limit: LimitQuery = 20,
@@ -152,14 +167,24 @@ async def list_plantings_cursor(
 ) -> PlantingCursorPage:
     is_admin = current_user.role == "admin"
     repo = PlantingRepository(session)
-    items, next_cursor, has_more = await repo.get_cursor_page(
+
+    t_db0 = perf_counter()
+    raw_items, next_cursor, has_more = await repo.get_cursor_page(
         current_user.id,
         limit=limit,
         after_id=after_id,
         is_admin=is_admin,
     )
+    raw_list = list(raw_items)
+    db_ms = (perf_counter() - t_db0) * 1000
+
+    t_ser0 = perf_counter()
+    items = [PlantingPublic.model_validate(i) for i in raw_list]
+    ser_ms = (perf_counter() - t_ser0) * 1000
+
+    logger.info("profile path=%s db=%.1f ser=%.1f n=%d", request.url.path, db_ms, ser_ms, len(items))
     return PlantingCursorPage(
-        items=[PlantingPublic.model_validate(i) for i in items],
+        items=items,
         next_cursor=next_cursor,
         has_more=has_more,
     )
