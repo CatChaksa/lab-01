@@ -11,7 +11,7 @@
 **Викладач:** Кльонов Дмитро Михайлович
 **Рік:** 2026
 
-**Посилання на гілку lab-08-tests:** https://github.com/CatChaksa/lab-01/tree/lab-09
+**Посилання на гілку lab-09:** https://github.com/CatChaksa/lab-01/tree/lab-09
 **Посилання на Pull Request:** https://github.com/CatChaksa/lab-01/pull/8
 
 ---
