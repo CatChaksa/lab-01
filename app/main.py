@@ -1,12 +1,12 @@
 from contextlib import asynccontextmanager
-import logging
 from time import perf_counter
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from app.core.logging import configure_logging, logger
+
+from app.core.logging import configure_logging, logger, rid_var
 
 configure_logging()
 
@@ -58,6 +58,7 @@ async def lifespan(app: FastAPI):
         await task_queue.stop_worker()
         await engine.dispose()
 
+
 app = FastAPI(
     title="Насіннєва лабораторія",
     version="1.0.0",
@@ -67,7 +68,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(RequestIdMiddleware)
 app.include_router(cultivar.router, prefix="/api/v1")
 app.include_router(planting.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
@@ -114,15 +114,24 @@ async def on_http(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(Exception)
 async def on_crash(request: Request, exc: Exception):
-    cid = getattr(request.state, "case_id", "unknown")
-    logging.exception("Необроблений виняток cid=%s", cid)
-    return problem(
+    rid = getattr(request.state, "case_id", rid_var.get("-"))
+    logger.error(
+        "unhandled_exception",
+        path=request.url.path,
+        method=request.method,
+        request_id=rid,
+        exc_info=True,
+    )
+    response = problem(
         request,
         500,
         title="Внутрішня помилка",
         type="https://seed-lab.local/errors/internal",
-        detail=f"Випадок {cid}",
+        detail=f"Випадок {rid}",
+        request_id=rid,
     )
+    response.headers["X-Request-ID"] = rid
+    return response
 
 
 @app.get("/health", include_in_schema=False)
@@ -144,3 +153,6 @@ async def profile(request: Request, call_next):
     response.headers["X-Elapsed-ms"] = f"{elapsed:.1f}"
     response.headers["X-SQL-Count"] = str(get_counter())
     return response
+
+
+app.add_middleware(RequestIdMiddleware)
