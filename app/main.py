@@ -1,9 +1,12 @@
+import asyncio
 from contextlib import asynccontextmanager
-from time import perf_counter
+from time import monotonic, perf_counter
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import configure_logging, logger, rid_var
@@ -11,7 +14,7 @@ from app.core.logging import configure_logging, logger, rid_var
 configure_logging()
 
 from app.api import auth, cultivar, cultivar_v2, planting
-from app.core.database import engine
+from app.core.database import SessionFactory, engine
 from app.core.metrics import (
     HTTP_REQUEST_DURATION_SECONDS,
     HTTP_REQUESTS_TOTAL,
@@ -54,6 +57,33 @@ OPENAPI_TAGS = [
     },
 ]
 
+_READY_CACHE_TTL_SEC = 3.0
+_is_ready = False
+_ready_cache_expires_at = 0.0
+_ready_cache_ok = False
+
+
+async def _ping_db() -> bool:
+    async with SessionFactory() as session:
+        await session.execute(text("SELECT 1"))
+    return True
+
+
+async def _check_db_ready() -> bool:
+    global _ready_cache_expires_at, _ready_cache_ok
+    now = monotonic()
+    if now < _ready_cache_expires_at:
+        return _ready_cache_ok
+
+    try:
+        ok = await asyncio.wait_for(_ping_db(), timeout=1.0)
+    except Exception:
+        ok = False
+
+    _ready_cache_ok = ok
+    _ready_cache_expires_at = monotonic() + _READY_CACHE_TTL_SEC
+    return ok
+
 
 def _metric_route_label(request: Request) -> str:
     route = request.scope.get("route")
@@ -65,10 +95,23 @@ def _metric_route_label(request: Request) -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global _is_ready, _ready_cache_expires_at, _ready_cache_ok
     await task_queue.start_worker()
+    try:
+        await asyncio.wait_for(_ping_db(), timeout=2.0)
+        _is_ready = True
+        _ready_cache_ok = True
+        _ready_cache_expires_at = monotonic() + _READY_CACHE_TTL_SEC
+    except Exception:
+        _is_ready = False
+        _ready_cache_ok = False
+        _ready_cache_expires_at = 0.0
+
     try:
         yield
     finally:
+        _is_ready = False
+        await asyncio.sleep(2)
         await task_queue.stop_worker()
         await engine.dispose()
 
@@ -151,6 +194,27 @@ async def on_crash(request: Request, exc: Exception):
 @app.get("/health", include_in_schema=False)
 async def health_check():
     return {"status": "ok"}
+
+
+@app.get("/livez", include_in_schema=False)
+async def livez():
+    return {"status": "alive"}
+
+
+@app.get("/readyz", include_in_schema=False)
+async def readyz():
+    if not _is_ready:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not_ready", "reason": "startup_not_complete"},
+        )
+    db_ok = await _check_db_ready()
+    if not db_ok:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not_ready", "db": "unavailable"},
+        )
+    return {"status": "ready", "db": "ok"}
 
 
 @app.get("/boom", include_in_schema=False)
