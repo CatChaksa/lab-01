@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 import logging
+from time import perf_counter
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -8,10 +9,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import auth, cultivar, cultivar_v2, planting
 from app.core.database import engine
+from app.core.profiling import get_counter, reset_counter
+from app.core.task_queue import task_queue
 from app.errors import AppError, problem
 from app.middleware import RequestIdMiddleware
-from app.core.profiling import reset_counter, get_counter
-from time import perf_counter
 
 API_DESCRIPTION = """
 API насіннєвої лабораторії для роботи з сортами рослин та висадками партій.
@@ -47,8 +48,12 @@ OPENAPI_TAGS = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    yield
-    await engine.dispose()
+    await task_queue.start_worker()
+    try:
+        yield
+    finally:
+        await task_queue.stop_worker()
+        await engine.dispose()
 
 
 app = FastAPI(
@@ -126,6 +131,7 @@ async def health_check():
 @app.get("/boom", include_in_schema=False)
 async def boom():
     return 1 / 0
+
 
 @app.middleware("http")
 async def profile(request: Request, call_next):

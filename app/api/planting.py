@@ -8,9 +8,11 @@ from app.api.deps_db import get_session
 from app.api.openapi_ids import make_operation_id
 from app.errors import NotFound, PlantingClosed, Problem, ValidationError
 from app.repositories.planting import PlantingRepository
+from app.core.task_queue import task_queue
 from app.schemas.planting import (
     PlantingCreate,
     PlantingCursorPage,
+    PlantingJobResponse,
     PlantingPublic,
     PlantingUpdate,
 )
@@ -86,6 +88,48 @@ async def list_plantings(
     items = await repo.get_all(current_user.id, limit, offset, is_admin=is_admin)
     return [PlantingPublic.model_validate(i) for i in items]
 
+@router.post(
+    "/export-job",
+    response_model=PlantingJobResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Поставити задачу формування звіту по висадках у чергу",
+    description=(
+        "Додає задачу формування зведеного звіту по висадках у фонову чергу "
+        "та одразу повертає `202 Accepted` із `job_id`."
+    ),
+    responses={
+        401: ERROR_RESPONSES[401],
+    },
+)
+async def enqueue_planting_export(
+    current_user: CurrentUser,
+) -> PlantingJobResponse:
+    is_admin = current_user.role == "admin"
+    job = await task_queue.enqueue_planting_export(
+        owner_id=current_user.id,
+        is_admin=is_admin,
+    )
+    return PlantingJobResponse(**job.__dict__)
+
+
+@router.get(
+    "/jobs/{job_id}",
+    response_model=PlantingJobResponse,
+    summary="Перевірити статус фонової задачі",
+    description="Повертає поточний статус (`queued`, `processing`, `completed`, `failed`) та результат задачі.",
+    responses={
+        401: ERROR_RESPONSES[401],
+        404: ERROR_RESPONSES[404],
+    },
+)
+async def get_planting_job_status(
+    job_id: str,
+    current_user: CurrentUser,
+) -> PlantingJobResponse:
+    job = task_queue.get_job(job_id)
+    if not job or (current_user.role != "admin" and job.owner_id != current_user.id):
+        raise NotFound(detail="Задачу не знайдено")
+    return PlantingJobResponse(**job.__dict__)
 
 @router.get(
     "/cursor",
@@ -232,3 +276,4 @@ async def delete_planting(
     if not deleted:
         raise NotFound(detail="Висадку не знайдено")
     return None
+

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-
+from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -107,3 +107,13 @@ class PlantingCursorPage(BaseModel):
     has_more: bool = Field(
         description="Чи є ще записи після поточного курсора"
     )
+
+class PlantingJobResponse(BaseModel):
+    job_id: str
+    job_type: str
+    status: str
+    created_at: datetime
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    result: dict[str, Any] | None = None
+    error: str | None = None
