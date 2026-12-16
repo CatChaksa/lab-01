@@ -27,13 +27,18 @@ def create_access_token(subject: str | Any, expires_delta: timedelta | None = No
         expire = datetime.now(timezone.utc) + expires_delta
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_ttl_min)
-    
+
     to_encode = {
         "exp": expire,
         "sub": str(subject),
-        "typ": "access"
+        "typ": "access",
     }
-    return jwt.encode(to_encode, settings.jwt_secret, algorithm=settings.jwt_alg)
+    return jwt.encode(
+        to_encode,
+        settings.jwt_secret.get_secret_value(),
+        algorithm=settings.jwt_alg,
+    )
+
 
 def create_refresh_token(subject: str | Any) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=settings.refresh_ttl_days)
@@ -41,16 +46,21 @@ def create_refresh_token(subject: str | Any) -> str:
         "exp": expire,
         "sub": str(subject),
         "typ": "refresh",
-        "jti": str(uuid.uuid4())
+        "jti": str(uuid.uuid4()),
     }
-    return jwt.encode(to_encode, settings.jwt_secret, algorithm=settings.jwt_alg)
+    return jwt.encode(
+        to_encode,
+        settings.jwt_secret.get_secret_value(),
+        algorithm=settings.jwt_alg,
+    )
+
 
 def decode_token(token: str) -> dict:
     return jwt.decode(
-        token, 
-        settings.jwt_secret, 
+        token,
+        settings.jwt_secret.get_secret_value(),
         algorithms=[settings.jwt_alg],
-        options={"require": ["exp", "sub", "typ"]}
+        options={"require": ["exp", "sub", "typ"]},
     )
 
 def get_token_hash(token: str) -> str:

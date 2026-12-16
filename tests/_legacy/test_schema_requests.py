@@ -79,7 +79,7 @@ async def test_generated_schema_requests_without_500() -> None:
     components = spec.get("components", {})
     paths = spec.get("paths", {})
 
-    test_engine = create_async_engine(settings.database_url, poolclass=NullPool)
+    test_engine = create_async_engine(settings.database_url.get_secret_value(), poolclass=NullPool)
     test_session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async def override_get_session():
