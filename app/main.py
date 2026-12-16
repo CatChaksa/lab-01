@@ -1,62 +1,144 @@
-import asyncio
-import time
-import hashlib
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, Response
+import logging
+from time import perf_counter
 
-WAIT = 0.2
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-async def watchdog():
-    while True:
-        await asyncio.sleep(1)
+from app.api import auth, cultivar, cultivar_v2, planting
+from app.core.database import engine
+from app.core.profiling import get_counter, reset_counter
+from app.core.task_queue import task_queue
+from app.errors import AppError, problem
+from app.middleware import RequestIdMiddleware
+
+API_DESCRIPTION = """
+API насіннєвої лабораторії для роботи з сортами рослин та висадками партій.
+
+- Автентифікація: Bearer JWT (`access` та `refresh` токени).
+- Помилки: формат `application/problem+json` (RFC 9457).
+"""
+
+SERVERS = [
+    {"url": "https://staging.seed-lab.local", "description": "Staging"},
+    {"url": "http://127.0.0.1:8000", "description": "Локальний сервер"},
+]
+
+OPENAPI_TAGS = [
+    {
+        "name": "cultivars",
+        "description": "Каталог сортів: створення, перегляд, пошук/фільтрація, оновлення та видалення.",
+    },
+    {
+        "name": "plantings",
+        "description": "Облік висадок партій насіння та контроль доступу власника ресурсу.",
+    },
+    {
+        "name": "auth",
+        "description": "Реєстрація, вхід, оновлення/відкликання refresh-токенів і профіль користувача.",
+    },
+    {
+        "name": "v2",
+        "description": "Друга версія окремих маршрутів каталогу сортів.",
+    },
+]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    task = asyncio.create_task(watchdog())
-    yield
-    task.cancel()
+    await task_queue.start_worker()
+    try:
+        yield
+    finally:
+        await task_queue.stop_worker()
+        await engine.dispose()
 
-app = FastAPI(title="Насіннєва лабораторія", lifespan=lifespan)
 
-@app.middleware("http")
-async def add_process_time_header(request: Request, call_next):
-    start_time = time.perf_counter()
-    response = await call_next(request)
-    process_time = time.perf_counter() - start_time
-    response.headers["X-Process-Time"] = str(round(process_time * 1000, 2))
+app = FastAPI(
+    title="Насіннєва лабораторія",
+    version="1.0.0",
+    description=API_DESCRIPTION.strip(),
+    servers=SERVERS,
+    openapi_tags=OPENAPI_TAGS,
+    lifespan=lifespan,
+)
+
+app.add_middleware(RequestIdMiddleware)
+app.include_router(cultivar.router, prefix="/api/v1")
+app.include_router(planting.router, prefix="/api/v1")
+app.include_router(auth.router, prefix="/api/v1")
+app.include_router(cultivar_v2.router)
+
+
+@app.exception_handler(AppError)
+async def on_app_error(request: Request, exc: AppError):
+    response = problem(
+        request,
+        exc.status,
+        title=exc.title,
+        type=f"https://seed-lab.local/errors/{exc.code}",
+        detail=exc.detail,
+        **exc.extra,
+    )
+    if hasattr(exc, "retry_after"):
+        response.headers["Retry-After"] = str(exc.retry_after)
     return response
 
-@app.get("/health")
+
+@app.exception_handler(RequestValidationError)
+async def on_validation(request: Request, exc: RequestValidationError):
+    return problem(
+        request,
+        422,
+        title="Помилка валідації",
+        type="https://seed-lab.local/errors/validation-error",
+        detail="Тіло запиту не пройшло перевірку",
+        errors=jsonable_encoder(exc.errors()),
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def on_http(request: Request, exc: StarletteHTTPException):
+    return problem(
+        request,
+        exc.status_code,
+        title="Помилка запиту",
+        type=f"https://seed-lab.local/errors/http-{exc.status_code}",
+        detail=str(exc.detail),
+    )
+
+
+@app.exception_handler(Exception)
+async def on_crash(request: Request, exc: Exception):
+    cid = getattr(request.state, "case_id", "unknown")
+    logging.exception("Необроблений виняток cid=%s", cid)
+    return problem(
+        request,
+        500,
+        title="Внутрішня помилка",
+        type="https://seed-lab.local/errors/internal",
+        detail=f"Випадок {cid}",
+    )
+
+
+@app.get("/health", include_in_schema=False)
 async def health_check():
     return {"status": "ok"}
 
-@app.get("/sync")
-async def slow_sync():
-    time.sleep(WAIT)
-    return {"waited": WAIT}
 
-@app.get("/async")
-async def slow_async():
-    await asyncio.sleep(WAIT)
-    return {"waited": WAIT}
+@app.get("/boom", include_in_schema=False)
+async def boom():
+    return 1 / 0
 
-ITERATIONS = 60000
 
-def _hash(text: str) -> str:
-    return hashlib.pbkdf2_hmac(
-        'sha256', 
-        text.encode('utf-8'), 
-        b'salt', 
-        ITERATIONS
-    ).hex()
-
-@app.get("/hash")
-async def make_hash(text: str, response: Response) -> dict:
-    w0, c0 = time.perf_counter(), time.process_time()
-    digest = _hash(text)
-    wall = (time.perf_counter() - w0) * 1000
-    cpu = (time.process_time() - c0) * 1000
-    
-    if wall > 0:
-        response.headers["X-CPU-Share"] = f"{cpu / wall:.2f}"
-    return {"digest": digest}
+@app.middleware("http")
+async def profile(request: Request, call_next):
+    reset_counter()
+    t0 = perf_counter()
+    response = await call_next(request)
+    elapsed = (perf_counter() - t0) * 1000
+    response.headers["X-Elapsed-ms"] = f"{elapsed:.1f}"
+    response.headers["X-SQL-Count"] = str(get_counter())
+    return response
