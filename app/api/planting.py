@@ -2,7 +2,7 @@ import logging
 from time import perf_counter
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth_deps import CurrentUser, get_current_user
@@ -110,7 +110,8 @@ async def list_plantings(
     summary="Поставити задачу формування звіту по висадках у чергу",
     description=(
         "Додає задачу формування зведеного звіту по висадках у фонову чергу "
-        "та одразу повертає `202 Accepted` із `job_id`."
+        "та одразу повертає `202 Accepted`, заголовок `Location` і `job_id`. "
+        "Підтримує заголовок `Idempotency-Key` для уникнення дублювання задач."
     ),
     responses={
         401: ERROR_RESPONSES[401],
@@ -118,12 +119,16 @@ async def list_plantings(
 )
 async def enqueue_planting_export(
     current_user: CurrentUser,
+    response: Response,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> PlantingJobResponse:
     is_admin = current_user.role == "admin"
-    job = await task_queue.enqueue_planting_export(
+    job, _ = await task_queue.enqueue_planting_export(
         owner_id=current_user.id,
         is_admin=is_admin,
+        idempotency_key=idempotency_key,
     )
+    response.headers["Location"] = f"/api/v1/plantings/jobs/{job.job_id}"
     return PlantingJobResponse(**job.__dict__)
 
 
