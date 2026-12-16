@@ -12,6 +12,12 @@ configure_logging()
 
 from app.api import auth, cultivar, cultivar_v2, planting
 from app.core.database import engine
+from app.core.metrics import (
+    HTTP_REQUEST_DURATION_SECONDS,
+    HTTP_REQUESTS_TOTAL,
+    metrics_response,
+    update_db_pool_gauge,
+)
 from app.core.profiling import get_counter, reset_counter
 from app.core.task_queue import task_queue
 from app.errors import AppError, problem
@@ -47,6 +53,14 @@ OPENAPI_TAGS = [
         "description": "Друга версія окремих маршрутів каталогу сортів.",
     },
 ]
+
+
+def _metric_route_label(request: Request) -> str:
+    route = request.scope.get("route")
+    route_path = getattr(route, "path", None)
+    if isinstance(route_path, str) and route_path:
+        return route_path
+    return "other"
 
 
 @asynccontextmanager
@@ -144,14 +158,54 @@ async def boom():
     return 1 / 0
 
 
+@app.get("/metrics", include_in_schema=False)
+async def metrics_endpoint():
+    update_db_pool_gauge(engine)
+    return metrics_response()
+
+
 @app.middleware("http")
 async def profile(request: Request, call_next):
     reset_counter()
     t0 = perf_counter()
-    response = await call_next(request)
-    elapsed = (perf_counter() - t0) * 1000
-    response.headers["X-Elapsed-ms"] = f"{elapsed:.1f}"
+    try:
+        response = await call_next(request)
+    except Exception:
+        duration_sec = perf_counter() - t0
+        route_label = _metric_route_label(request)
+        if route_label != "/metrics":
+            HTTP_REQUESTS_TOTAL.labels(
+                method=request.method,
+                path=route_label,
+                status_code="500",
+            ).inc()
+            HTTP_REQUEST_DURATION_SECONDS.labels(
+                method=request.method,
+                path=route_label,
+                status_code="500",
+            ).observe(duration_sec)
+        update_db_pool_gauge(engine)
+        raise
+
+    duration_sec = perf_counter() - t0
+    response.headers["X-Elapsed-ms"] = f"{duration_sec * 1000:.1f}"
     response.headers["X-SQL-Count"] = str(get_counter())
+
+    route_label = _metric_route_label(request)
+    if route_label != "/metrics":
+        status_label = str(response.status_code)
+        HTTP_REQUESTS_TOTAL.labels(
+            method=request.method,
+            path=route_label,
+            status_code=status_label,
+        ).inc()
+        HTTP_REQUEST_DURATION_SECONDS.labels(
+            method=request.method,
+            path=route_label,
+            status_code=status_label,
+        ).observe(duration_sec)
+
+    update_db_pool_gauge(engine)
     return response
 
 
