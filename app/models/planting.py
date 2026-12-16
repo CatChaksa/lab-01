@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from sqlalchemy import ForeignKey, String, Float, func, CheckConstraint
+from sqlalchemy import ForeignKey, String, Float, func, CheckConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
@@ -8,6 +8,10 @@ class Planting(Base):
     
     __table_args__ = (
         CheckConstraint("area_hectares > 0", name="ck_planting_area_pos"),
+        Index("ix_planting_cultivar_id", "cultivar_id"),
+        Index("ix_planting_owner_id", "owner_id"),
+        Index("ix_planting_status_date", "status", "planting_date"),
+        Index("ix_planting_owner_date", "owner_id", "planting_date"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
