@@ -10,6 +10,8 @@ from app.api import auth, cultivar, cultivar_v2, planting
 from app.core.database import engine
 from app.errors import AppError, problem
 from app.middleware import RequestIdMiddleware
+from app.core.profiling import reset_counter, get_counter
+from time import perf_counter
 
 API_DESCRIPTION = """
 API насіннєвої лабораторії для роботи з сортами рослин та висадками партій.
@@ -124,3 +126,13 @@ async def health_check():
 @app.get("/boom", include_in_schema=False)
 async def boom():
     return 1 / 0
+
+@app.middleware("http")
+async def profile(request: Request, call_next):
+    reset_counter()
+    t0 = perf_counter()
+    response = await call_next(request)
+    elapsed = (perf_counter() - t0) * 1000
+    response.headers["X-Elapsed-ms"] = f"{elapsed:.1f}"
+    response.headers["X-SQL-Count"] = str(get_counter())
+    return response
