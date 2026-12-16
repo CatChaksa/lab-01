@@ -96,3 +96,14 @@ class PlantingPublic(PlantingBase):
 
     id: int
     created_at: datetime | None = None
+
+
+class PlantingCursorPage(BaseModel):
+    items: list[PlantingPublic]
+    next_cursor: int | None = Field(
+        default=None,
+        description="Курсор (останній id поточної сторінки) для наступного запиту",
+    )
+    has_more: bool = Field(
+        description="Чи є ще записи після поточного курсора"
+    )

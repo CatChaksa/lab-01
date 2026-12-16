@@ -8,7 +8,12 @@ from app.api.deps_db import get_session
 from app.api.openapi_ids import make_operation_id
 from app.errors import NotFound, PlantingClosed, Problem, ValidationError
 from app.repositories.planting import PlantingRepository
-from app.schemas.planting import PlantingCreate, PlantingPublic, PlantingUpdate
+from app.schemas.planting import (
+    PlantingCreate,
+    PlantingCursorPage,
+    PlantingPublic,
+    PlantingUpdate,
+)
 
 router = APIRouter(
     prefix="/plantings",
@@ -32,6 +37,13 @@ OffsetQuery = Annotated[
         description="Зміщення від початку списку (не менше 0, за замовчуванням 0).",
     ),
 ]
+CursorQuery = Annotated[
+    int | None,
+    Query(
+        ge=1,
+        description="Курсор (ID останнього отриманого запису з попередньої сторінки).",
+    ),
+]
 
 ERROR_RESPONSES: dict[int | str, dict] = {
     401: {"model": Problem, "description": "Невалідний або відсутній Bearer-токен."},
@@ -53,7 +65,7 @@ ERROR_RESPONSES: dict[int | str, dict] = {
 @router.get(
     "",
     response_model=list[PlantingPublic],
-    summary="Список висадок користувача",
+    summary="Список висадок користувача (offset-пагінація)",
     description=(
         "Повертає сторінку висадок поточного авторизованого користувача з пагінацією "
         "`limit` та `offset`. Чужі записи не повертаються. Адміністратор бачить усі висадки."
@@ -73,6 +85,40 @@ async def list_plantings(
     repo = PlantingRepository(session)
     items = await repo.get_all(current_user.id, limit, offset, is_admin=is_admin)
     return [PlantingPublic.model_validate(i) for i in items]
+
+
+@router.get(
+    "/cursor",
+    response_model=PlantingCursorPage,
+    summary="Список висадок користувача (cursor-based пагінація)",
+    description=(
+        "Повертає сторінку висадок за ключем `id > after_id` разом із `next_cursor` та `has_more`. "
+        "Стабільно працює при додаванні/видаленні записів і не деградує на великому зміщенні."
+    ),
+    responses={
+        401: ERROR_RESPONSES[401],
+        422: ERROR_RESPONSES[422],
+    },
+)
+async def list_plantings_cursor(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    current_user: CurrentUser,
+    limit: LimitQuery = 20,
+    after_id: CursorQuery = None,
+) -> PlantingCursorPage:
+    is_admin = current_user.role == "admin"
+    repo = PlantingRepository(session)
+    items, next_cursor, has_more = await repo.get_cursor_page(
+        current_user.id,
+        limit=limit,
+        after_id=after_id,
+        is_admin=is_admin,
+    )
+    return PlantingCursorPage(
+        items=[PlantingPublic.model_validate(i) for i in items],
+        next_cursor=next_cursor,
+        has_more=has_more,
+    )
 
 
 @router.get(
