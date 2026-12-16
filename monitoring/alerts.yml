@@ -1,0 +1,36 @@
+groups:
+  - name: seed-lab-alerts
+    rules:
+      - alert: SeedLabHighErrorRate
+        expr: |
+          sum(rate(http_requests_total_total{status_code=~"5.."}[5m]))
+          /
+          sum(rate(http_requests_total_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate in Seed Laboratory API"
+          description: "More than 5% of HTTP requests failed with 5xx over the last 5 minutes."
+
+      - alert: SeedLabHighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket[5m]))
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency in Seed Laboratory API"
+          description: "95th percentile HTTP request latency exceeded 500ms for 5 minutes."
+
+      - alert: SeedLabDbPoolExhausted
+        expr: db_pool_in_use >= 8
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database connection pool near capacity"
+          description: "Active DB connections in pool exceeded threshold."
